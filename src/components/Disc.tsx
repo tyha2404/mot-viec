@@ -2,6 +2,7 @@
 // at least one hour, so a 10-minute session looks small and doable.
 
 import { useRef } from "react";
+import { cn } from "../ui";
 
 type Props = {
   plannedSecs: number;
@@ -11,6 +12,8 @@ type Props = {
   size?: number | string;
   /** Makes the disc a dial: drag around it (or use the arrow keys) to set minutes. */
   onPick?: (minutes: number) => void;
+  /** Size and placement from the parent (Now, Immersive, Pill). */
+  className?: string;
 };
 
 const C = 100;
@@ -40,14 +43,14 @@ function minutesAt(svg: SVGSVGElement, x: number, y: number): number {
   return Math.round(turn * 60);
 }
 
-export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 300, onPick }: Props) {
+export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 300, onPick, className }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const last = useRef(Math.round(plannedSecs / 60));
   const dragging = useRef(false);
   const scale = Math.max(3600, plannedSecs);
   const left = Math.max(0, plannedSecs - elapsedSecs);
   const over = Math.max(0, elapsedSecs - plannedSecs);
-  const fill = kind === "break" ? "var(--calm)" : "var(--sun)";
+  const fill = kind === "break" ? "var(--color-calm)" : "var(--color-sun)";
   const ticks = Array.from({ length: 60 }, (_, i) => i);
   const label =
     over > 0
@@ -77,7 +80,10 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
         "aria-valuemax": 240,
         "aria-valuenow": current,
         "aria-valuetext": `${current} phút`,
-        className: "disc dial",
+        className: cn(
+          "cursor-grab active:cursor-grabbing touch-none rounded-full focus-visible:outline-3 focus-visible:outline-offset-4",
+          className,
+        ),
         onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => {
           dragging.current = true;
           last.current = current;
@@ -104,11 +110,11 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
           }
         },
       }
-    : { role: "img", "aria-label": label, className: "disc" };
+    : { role: "img", "aria-label": label, className };
 
   return (
     <svg ref={ref} width={size} height={size} viewBox="0 0 200 200" {...dial}>
-      <circle cx={C} cy={C} r={97} fill="var(--face)" />
+      <circle cx={C} cy={C} r={97} fill="var(--color-face)" />
       {ticks.map((i) => {
         const a = (i / 60) * 2 * Math.PI;
         const long = i % 5 === 0;
@@ -120,26 +126,26 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
             y1={C - r1 * Math.cos(a)}
             x2={C + 93.5 * Math.sin(a)}
             y2={C - 93.5 * Math.cos(a)}
-            stroke="var(--muted)"
+            stroke="var(--color-muted)"
             strokeOpacity={long ? 0.7 : 0.3}
             strokeWidth={long ? 1.4 : 0.8}
             strokeLinecap="round"
           />
         );
       })}
-      <circle cx={C} cy={C} r={R} fill="var(--face-drained)" />
+      <circle cx={C} cy={C} r={R} fill="var(--color-face-drained)" />
       <path d={wedge(left / scale)} fill={fill} opacity={paused ? 0.45 : 1} />
       {over > 0 && (
         <path
           d={arc((over % 3600) / 3600, 90.5)}
           fill="none"
-          stroke="var(--calm)"
+          stroke="var(--color-calm)"
           strokeWidth={5}
           strokeLinecap="round"
         />
       )}
-      <circle cx={C} cy={C} r={9} fill="var(--ink)" />
-      <circle cx={C} cy={C} r={3.2} fill="var(--face)" />
+      <circle cx={C} cy={C} r={9} fill="var(--color-ink)" />
+      <circle cx={C} cy={C} r={3.2} fill="var(--color-face)" />
     </svg>
   );
 }
@@ -153,9 +159,9 @@ export function clock(secs: number): string {
 export function DiscMark() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="9" fill="var(--face-drained)" />
-      <path d="M10 10 L10 1 A9 9 0 1 1 1.7 13.4 Z" fill="var(--sun)" />
-      <circle cx="10" cy="10" r="2" fill="var(--ink)" />
+      <circle cx="10" cy="10" r="9" fill="var(--color-face-drained)" />
+      <path d="M10 10 L10 1 A9 9 0 1 1 1.7 13.4 Z" fill="var(--color-sun)" />
+      <circle cx="10" cy="10" r="2" fill="var(--color-ink)" />
     </svg>
   );
 }

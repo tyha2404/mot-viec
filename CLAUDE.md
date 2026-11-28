@@ -14,7 +14,7 @@ npm run tauri build -- --bundles app    # src-tauri/target/release/bundle/macos/
 cd src-tauri && cargo test              # Rust tests (the only test suite)
 cd src-tauri && cargo test roll_day     # a single test, by name substring
 cargo test real_breakdown -- --ignored  # calls the real Claude CLI (spends quota)
-./scripts/release.sh X.Y.Z && git push --follow-tags   # release (see README)
+./scripts/release.sh X.Y.Z && git push --follow-tags   # release (see docs/development.md)
 ```
 
 Mock URL flags (parsed at the top of `src/mock.ts`): `page=now|tasks|thoughts|review|settings`,
@@ -42,6 +42,15 @@ After a mutating command, call `changed(&app)` so other windows (pill, main) ref
 `Capture` (quick-thought popup on the global shortcut), `#pill` → `Pill`. Pill windows (`pill-*`) are
 created dynamically per monitor in `windows.rs` when focus starts; the main window hides during focus
 and returns for breaks. Closing `main` only hides it; the tray menu keeps the app alive.
+
+**Styling.** Tailwind v4 (`@tailwindcss/vite`), utilities in the markup; do not add CSS classes.
+`src/styles.css` holds only the `@theme` tokens (the app's own colours, type scale `text-small|base|mid|big|title`
+and shadows `shadow-soft|card`; stock Tailwind colours and sizes are switched off), the dark-mode overrides
+of those tokens, base element rules and keyframes (`animate-*`), plus the `short:` variant (max-height 780px).
+Shared control looks live in `src/ui.tsx` as class strings: `btn("primary")`, `field`, `select`, `textarea`,
+`iconBtn`, `switchLabel`/`switchInput`, `check`, `link`, `fold`, `seg`/`segBtn`, `<Thinking />`. Combine with
+`cn()` (tailwind-merge configured for the custom scale) so the caller's classes win. In inline styles and
+SVG attributes use `var(--color-ink)` etc.
 
 **State (`state.rs`).** `AppState` holds `Mutex`es for the `Db`, `Settings` (persisted as JSON in the
 `kv` table), the active focus session (`Option<focus::Active>`), and site-block/pill bookkeeping. Small
@@ -87,4 +96,4 @@ installs through `pkexec` (exit 126/127 = cancelled) with group `root` instead o
 `GDK_BACKEND=x11` on Wayland so the pill can stay on top and be positioned. Global shortcuts do not work
 under Wayland. `tauri.linux.conf.json` sets `productName` to `mot-viec` because a Debian package
 name must be ASCII (the menu entry keeps "Một Việc" via `linux/mot-viec.desktop`); the asset name
-`mot-viec_<v>_amd64.deb` is shared by `release.yml`, `latest-json.sh` and `install.sh`. Check Linux builds in an `ubuntu:22.04` container with the packages from the README.
+`mot-viec_<v>_amd64.deb` is shared by `release.yml`, `latest-json.sh` and `install.sh`. Check Linux builds in an `ubuntu:22.04` container with the packages from docs/development.md.

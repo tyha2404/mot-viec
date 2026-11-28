@@ -4,6 +4,7 @@ import { api, errText } from "./api";
 import { hideThisWindow, on } from "./bridge";
 import { DiscMark } from "./components/Disc";
 import { useOnce } from "./hooks";
+import { cn } from "./ui";
 
 export function Capture() {
   const [text, setText] = useState("");
@@ -12,7 +13,7 @@ export function Capture() {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.body.classList.add("capture-body");
+    document.body.classList.add("bg-raised");
     input.current?.focus();
     return on("capture-open", () => {
       setSaved(false);
@@ -40,10 +41,11 @@ export function Capture() {
     });
 
   return (
-    <div className="capture">
+    <div className="h-screen flex items-center gap-3 px-4 border border-line [&>svg]:size-[22px] [&>svg]:flex-none">
       <DiscMark />
       <input
         ref={input}
+        className="flex-1 appearance-none outline-none text-mid placeholder:text-muted"
         value={text}
         placeholder={saved ? "Đã cất. Quay lại việc thôi." : "Ý gì vừa nảy ra? Ghi lại rồi quay về việc"}
         onChange={(e) => setText(e.target.value)}
@@ -53,7 +55,13 @@ export function Capture() {
         }}
         aria-label="Ghi nhanh ý nghĩ"
       />
-      <span className={`hint${error ? " err" : ""}`} role={error ? "alert" : undefined}>
+      <span
+        className={cn(
+          "text-small text-muted whitespace-nowrap",
+          error && "text-danger whitespace-normal max-w-[16em] leading-[1.3]",
+        )}
+        role={error ? "alert" : undefined}
+      >
         {error ?? "Enter lưu, Esc đóng"}
       </span>
     </div>

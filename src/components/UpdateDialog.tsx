@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { useApp } from "../App";
+import { btn, cn, stack, updateBar, updateNotes } from "../ui";
 import { APP_VERSION, type Update } from "../update";
 
 /** "A new version is out": what's new, then one click to download, install
@@ -28,7 +29,7 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
   return (
     <dialog
       ref={ref}
-      className="update-dialog"
+      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[14px] border-0 bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(11_14_25/0.35)]"
       aria-labelledby="update-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -41,15 +42,15 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
         if (pressedOutside.current && outside(e) && !busy) onClose();
       }}
     >
-      <h2 id="update-title">Có bản mới {update.latest}</h2>
-      <p className="muted">
+      <h2 id="update-title" className="mb-1.5 text-big font-bold tracking-[-0.02em]">Có bản mới {update.latest}</h2>
+      <p className="text-muted">
         Bạn đang dùng bản {APP_VERSION}. App sẽ tải bản mới, cài rồi tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên.
       </p>
 
       {update.notes && (
         <section aria-label="Có gì mới">
-          <h3>Có gì mới</h3>
-          <ul className="update-notes">
+          <h3 className="mt-[18px] mb-1.5 text-base font-bold">Có gì mới</h3>
+          <ul className={updateNotes}>
             {update.notes
               .split("\n")
               .filter((l) => l.trim())
@@ -61,19 +62,19 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
       )}
 
       {busy && (
-        <div className="stack">
-          <progress className="update-bar" value={update.installing ?? 0} max={1} />
-          <p className="small muted">{pct < 100 ? `Đang tải ${pct}%` : "Đang cài, app sẽ tự mở lại"}</p>
+        <div className={cn(stack, "mt-4")}>
+          <progress className={updateBar} value={update.installing ?? 0} max={1} />
+          <p className="text-small text-muted">{pct < 100 ? `Đang tải ${pct}%` : "Đang cài, app sẽ tự mở lại"}</p>
         </div>
       )}
-      {update.installError && <p className="error">{update.installError}</p>}
-      {focusing && !busy && <p className="small muted">Đang tập trung. Xong phiên rồi hãy cập nhật.</p>}
+      {update.installError && <p className="mt-4 text-danger">{update.installError}</p>}
+      {focusing && !busy && <p className="mt-4 text-small text-muted">Đang tập trung. Xong phiên rồi hãy cập nhật.</p>}
 
-      <div className="dialog-actions">
-        <button className="btn ghost" onClick={onClose} disabled={busy}>
+      <div className="mt-[22px] flex justify-end gap-2">
+        <button className={btn("ghost")} onClick={onClose} disabled={busy}>
           Để sau
         </button>
-        <button className="btn primary" onClick={update.install} disabled={busy || focusing}>
+        <button className={btn("primary")} onClick={update.install} disabled={busy || focusing}>
           {busy ? "Đang cập nhật" : update.installError ? "Thử lại" : "Cập nhật và mở lại"}
         </button>
       </div>

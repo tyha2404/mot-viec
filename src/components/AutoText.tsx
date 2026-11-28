@@ -1,6 +1,7 @@
 // A one-line-feeling text editor that wraps and grows instead of cutting
 // long names off. Enter commits (blurs), it never inserts a newline.
 import { useLayoutEffect, useRef } from "react";
+import { cn } from "../ui";
 
 type Props = {
   value: string;
@@ -10,7 +11,7 @@ type Props = {
   label: string;
 };
 
-export function AutoText({ value, onChange, onCommit, className = "", label }: Props) {
+export function AutoText({ value, onChange, onCommit, className, label }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useLayoutEffect(() => {
@@ -39,7 +40,11 @@ export function AutoText({ value, onChange, onCommit, className = "", label }: P
     <textarea
       ref={ref}
       rows={1}
-      className={`autotext ${className}`}
+      className={cn(
+        "block w-full m-0 p-0 border-0 bg-transparent appearance-none outline-none resize-none overflow-hidden",
+        "whitespace-pre-wrap wrap-anywhere",
+        className,
+      )}
       value={value}
       aria-label={label}
       onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}

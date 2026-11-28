@@ -15,6 +15,11 @@ import {
 } from "../api";
 import { useApp } from "../App";
 import { useBreakdown } from "../session";
+import { Thinking, addRow, btn, check, cn, field, fold, iconBtn, linkSmall, pageHead, pageTitle, seg, segBtn } from "../ui";
+
+const muted = "text-muted text-small";
+const row = "flex flex-wrap items-center gap-2.5";
+const focusShadow = "outline-none focus:shadow-[0_0_0_2px_var(--color-focus-ring)]";
 
 const Up = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -52,15 +57,27 @@ const Repeat = () => (
 /** Seven weekday toggles, Monday first. */
 function RepeatPicker({ mask, onChange }: { mask: number; onChange: (m: number) => void }) {
   return (
-    <div className="seg days" role="group" aria-label="Lặp lại vào các ngày">
+    <div className={cn(seg, "gap-0.5")} role="group" aria-label="Lặp lại vào các ngày">
       {WEEKDAYS_SHORT.map((d, i) => (
-        <button key={d} aria-pressed={!!(mask & (1 << i))} onClick={() => onChange(mask ^ (1 << i))}>
+        <button
+          key={d}
+          className={cn(
+            segBtn,
+            "min-w-[30px] px-2 font-semibold text-muted aria-pressed:bg-calm aria-pressed:text-white aria-pressed:shadow-soft",
+          )}
+          aria-pressed={!!(mask & (1 << i))} onClick={() => onChange(mask ^ (1 << i))}>
           {d}
         </button>
       ))}
     </div>
   );
 }
+
+const taskList = "grid gap-0.5";
+const detail = "bg-raised rounded-[18px] p-[clamp(20px,2.2vw,28px)] min-h-[300px] shadow-card";
+const repeatPanel = "grid justify-items-start gap-2.5 mt-4 mb-[22px]";
+const repeatLine = "flex flex-wrap items-center gap-x-3.5 gap-y-2";
+const repeatLabelCls = "text-ink-2 font-semibold";
 
 function minutesOf(v: string): number | null {
   const n = parseInt(v, 10);
@@ -100,21 +117,33 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
     }));
 
   return (
-    <li className={`step${step.done_at ? " done" : ""}`}>
+    <li className="group relative flex items-start gap-3 py-[9px] border-b border-line-soft">
       {template ? (
-        <span className="step-dot" aria-hidden="true" />
+        <span
+          className="flex-none grid place-items-center size-[21px] mt-0.5 after:content-[''] after:size-1.5 after:rounded-full after:bg-line"
+          aria-hidden="true"
+        />
       ) : (
         <input
           type="checkbox"
-          className="check"
+          className={cn(check, "mt-0.5")}
           checked={!!step.done_at}
           onChange={(e) => toggle(e.target.checked)}
           aria-label={`Xong: ${step.title}`}
         />
       )}
-      <AutoText className="title-in" value={title} onChange={setTitle} onCommit={save} label="Tên bước" />
+      <AutoText
+        className={cn(
+          "flex-1 min-w-0 leading-[1.45] rounded-[5px] px-1 py-0.5",
+          focusShadow,
+          !!step.done_at && "text-muted line-through",
+        )}
+        value={title} onChange={setTitle} onCommit={save} label="Tên bước" />
       <input
-        className="mins"
+        className={cn(
+          "box-content w-[3.4em] mt-[3px] px-1 py-0.5 rounded-[5px] text-right text-small text-muted tabular-nums focus:text-ink",
+          focusShadow,
+        )}
         value={mins}
         placeholder="phút"
         inputMode="numeric"
@@ -123,14 +152,16 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
         aria-label="Số phút"
       />
-      <span className="tools">
-        <button className="icon-btn" title="Lên" aria-label="Chuyển lên" onClick={act(() => api.moveTask(step.id, -1))}>
+      {/* Move and delete appear over the row on hover, so they take no width
+          from the step name the rest of the time. */}
+      <span className="absolute right-0 top-1/2 -translate-y-1/2 flex pl-7 bg-[linear-gradient(to_right,transparent,var(--color-raised)_26px)] opacity-0 pointer-events-none transition-opacity duration-[120ms] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
+        <button className={iconBtn} title="Lên" aria-label="Chuyển lên" onClick={act(() => api.moveTask(step.id, -1))}>
           <Up />
         </button>
-        <button className="icon-btn" title="Xuống" aria-label="Chuyển xuống" onClick={act(() => api.moveTask(step.id, 1))}>
+        <button className={iconBtn} title="Xuống" aria-label="Chuyển xuống" onClick={act(() => api.moveTask(step.id, 1))}>
           <Down />
         </button>
-        <button className="icon-btn" title="Xoá bước" aria-label="Xoá bước" onClick={act(() => api.deleteTask(step.id))}>
+        <button className={iconBtn} title="Xoá bước" aria-label="Xoá bước" onClick={act(() => api.deleteTask(step.id))}>
           <Cross />
         </button>
       </span>
@@ -210,56 +241,57 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
   const splitting = ai.busy === task.id;
 
   return (
-    <section className="detail" aria-label="Chi tiết việc">
+    <section className={detail} aria-label="Chi tiết việc">
       {copy && (
-        <p className="origin-note">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2.5 text-muted text-small [&_svg]:size-3.5 [&_svg]:text-calm">
           <Repeat />
           Việc lặp lại, bản của hôm nay.
           {related && (
-            <button className="link small" onClick={() => setSelected(related.id)}>
+            <button className={linkSmall} onClick={() => setSelected(related.id)}>
               Sửa việc gốc
             </button>
           )}
         </p>
       )}
-      <AutoText className="detail-title" value={title} onChange={setTitle} onCommit={saveTitle} label="Tên việc" />
+      <AutoText
+        className={cn(
+          "text-[26px] font-extrabold tracking-[-0.02em] leading-[1.25] rounded-md",
+          focusShadow,
+        )}
+        value={title} onChange={setTitle} onCommit={saveTitle} label="Tên việc" />
 
       {template ? (
-        <div className="repeat-panel">
-          <div className="repeat-line">
+        <div className={repeatPanel}>
+          <div className={repeatLine}>
             <RepeatPicker mask={task.repeat!} onChange={setRepeat} />
-            <span className="repeat-label">{repeatLabel(task.repeat!)}</span>
+            <span className={repeatLabelCls}>{repeatLabel(task.repeat!)}</span>
           </div>
-          <p className="muted small">Vào những ngày này, việc tự có trong Hôm nay. Bỏ lỡ thì thôi, không dồn lại.</p>
+          <p className={cn(muted, "max-w-[60ch]")}>Vào những ngày này, việc tự có trong Hôm nay. Bỏ lỡ thì thôi, không dồn lại.</p>
         </div>
       ) : (
         open && (
-          <div className="detail-bar">
-            <button className="btn primary" onClick={doNow}>
+          <div className="flex flex-wrap items-center gap-2 mt-4 mb-[22px]">
+            <button className={btn("primary")} onClick={doNow}>
               {isCurrent ? "Mở ở Bây giờ" : "Làm việc này ngay"}
             </button>
-            {total > 0 && <span className="muted small">Khoảng {total} phút</span>}
+            {total > 0 && <span className={muted}>Khoảng {total} phút</span>}
           </div>
         )
       )}
 
       {task.steps.length > 0 && (
-        <ul className="steps">
+        <ul className="mb-2.5">
           {task.steps.map((s) => (
             <StepRow key={s.id} step={s} template={template} onChange={onChange} />
           ))}
         </ul>
       )}
       {open && task.steps.length > 0 && (
-        <div className="steps-tools">
-          <button className="btn ghost" disabled={ai.busy !== null} onClick={() => ai.split(task.id, true)}>
+        <div className="flex flex-wrap gap-1 -mt-1 mb-2.5">
+          <button className={btn("ghost")} disabled={ai.busy !== null} onClick={() => ai.split(task.id, true)}>
             {splitting ? (
               <>
-                <span className="thinking" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
+                <Thinking />
                 Đang chia lại
               </>
             ) : (
@@ -269,33 +301,29 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
               </>
             )}
           </button>
-          <button className="btn ghost" disabled={ai.busy !== null} onClick={() => ai.clearAll(task.id)}>
+          <button className={btn("ghost")} disabled={ai.busy !== null} onClick={() => ai.clearAll(task.id)}>
             Xoá hết bước
           </button>
         </div>
       )}
       {open && (
-        <div className="add-row">
+        <div className={addRow}>
           <input
-            className="field"
+            className={field}
             value={newStep}
             placeholder={task.steps.length ? "Thêm bước" : "Thêm bước nhỏ, hoặc để AI chia giúp"}
             onChange={(e) => setNewStep(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addStep()}
           />
           {task.steps.length > 0 || newStep.trim() ? (
-            <button className="btn" disabled={!newStep.trim()} onClick={addStep}>
+            <button className={btn()} disabled={!newStep.trim()} onClick={addStep}>
               Thêm bước
             </button>
           ) : (
-            <button className="btn" disabled={ai.busy !== null} onClick={() => ai.split(task.id)}>
+            <button className={btn()} disabled={ai.busy !== null} onClick={() => ai.split(task.id)}>
               {splitting ? (
                 <>
-                  <span className="thinking" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
+                  <Thinking />
                   Đang chia
                 </>
               ) : (
@@ -310,56 +338,56 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
       )}
 
       {repeatDraft !== null && (
-        <div className="repeat-panel boxed">
-          <p className="step-title">Lặp lại vào</p>
-          <div className="repeat-line">
+        <div className={cn(repeatPanel, "mt-[26px] mb-0 p-[18px] border border-line-soft rounded-[14px] bg-surface")}>
+          <p className="max-w-[60ch]">Lặp lại vào</p>
+          <div className={repeatLine}>
             <RepeatPicker mask={repeatDraft} onChange={setRepeatDraft} />
-            <span className="repeat-label">{repeatDraft ? repeatLabel(repeatDraft) : "Chưa chọn ngày"}</span>
+            <span className={repeatLabelCls}>{repeatDraft ? repeatLabel(repeatDraft) : "Chưa chọn ngày"}</span>
           </div>
-          <p className="muted small">Vào những ngày này, việc tự có trong Hôm nay, kèm đủ các bước.</p>
-          <div className="row">
-            <button className="btn primary" disabled={!repeatDraft} onClick={() => setRepeat(repeatDraft)}>
+          <p className={cn(muted, "max-w-[60ch]")}>Vào những ngày này, việc tự có trong Hôm nay, kèm đủ các bước.</p>
+          <div className={row}>
+            <button className={btn("primary")} disabled={!repeatDraft} onClick={() => setRepeat(repeatDraft)}>
               Lặp lại
             </button>
-            <button className="btn ghost" onClick={() => setRepeatDraft(null)}>
+            <button className={btn("ghost")} onClick={() => setRepeatDraft(null)}>
               Huỷ
             </button>
           </div>
         </div>
       )}
 
-      <div className="detail-foot">
+      <div className="flex flex-wrap gap-2 mt-[30px]">
         {confirmDelete ? (
-          <span className="row">
-            <span className="small">
+          <span className={row}>
+            <span className="text-small">
               {template
                 ? "Xoá việc lặp lại này? Bản của hôm nay vẫn được giữ."
                 : copy && open
                   ? "Bỏ bản của hôm nay? Lần lặp sau vẫn có như thường."
                   : "Xoá việc này và mọi bước của nó?"}
             </span>
-            <button className="btn danger" onClick={remove}>
+            <button className={btn("danger")} onClick={remove}>
               {copy && open ? "Bỏ qua" : "Xoá hẳn"}
             </button>
-            <button className="btn ghost" onClick={() => setConfirmDelete(false)}>
+            <button className={btn("ghost")} onClick={() => setConfirmDelete(false)}>
               Giữ lại
             </button>
           </span>
         ) : (
           <>
             {!template && !copy && open && (
-              <button className="btn ghost" onClick={() => act(() => api.setPlan(task.id, !planned))}>
+              <button className={btn("ghost")} onClick={() => act(() => api.setPlan(task.id, !planned))}>
                 <Sun />
                 {planned ? "Để sau" : "Đưa vào hôm nay"}
               </button>
             )}
             {!template && !copy && open && repeatDraft === null && (
-              <button className="btn ghost" onClick={() => setRepeatDraft(EVERY_DAY)}>
+              <button className={btn("ghost")} onClick={() => setRepeatDraft(EVERY_DAY)}>
                 <Repeat />
                 Lặp lại
               </button>
             )}
-            <button className="btn ghost danger" onClick={() => setConfirmDelete(true)}>
+            <button className={btn("ghost", "danger")} onClick={() => setConfirmDelete(true)}>
               {copy && open ? "Bỏ qua hôm nay" : "Xoá"}
             </button>
           </>
@@ -395,15 +423,21 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
     });
 
   return (
-    <li className={`task-row${t.done_at ? " done" : ""}`} aria-current={selected ? "true" : undefined}>
+    <li
+      className={cn(
+        "group flex items-center gap-2.5 pl-3 pr-1 rounded-[10px]",
+        selected ? "bg-raised shadow-soft" : "hover:bg-raised/60",
+      )}
+      aria-current={selected ? "true" : undefined}
+    >
       {template ? (
-        <span className="rep-ic" aria-hidden="true">
+        <span className="flex-none grid place-items-center size-[21px] text-calm [&_svg]:size-4" aria-hidden="true">
           <Repeat />
         </span>
       ) : (
         <input
           type="checkbox"
-          className="check"
+          className={check}
           checked={!!t.done_at}
           onChange={(e) =>
             act(async () => {
@@ -414,26 +448,37 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
           aria-label={`Xong: ${t.title}`}
         />
       )}
-      <button className="pick" onClick={onPick}>
-        <span className="t" title={t.title}>
+      <button
+        className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-0.5 py-[11px] rounded-md text-left"
+        onClick={onPick}
+      >
+        <span className={cn("font-semibold truncate", !!t.done_at && "text-muted line-through font-normal")} title={t.title}>
           {t.title}
         </span>
         {t.origin_id !== null && (
-          <span className="rep-mini" title="Việc lặp lại">
+          <span className="inline-grid text-muted [&_svg]:size-[13px]" title="Việc lặp lại">
             <Repeat />
           </span>
         )}
         {t.steps.length > 0 && !template && (
-          <span className="n">
+          <span className={cn(muted, "tabular-nums")}>
             {done}/{t.steps.length}
           </span>
         )}
-        {template && <span className="sub">{repeatLabel(t.repeat!)}</span>}
-        {current && <span className="now-mark">Việc chính hiện tại</span>}
+        {template && <span className={cn(muted, "col-span-full")}>{repeatLabel(t.repeat!)}</span>}
+        {current && (
+          <span className="col-span-full inline-flex items-center gap-1.5 text-small text-sun-strong font-semibold before:content-[''] before:size-[7px] before:rounded-full before:bg-sun">
+            Việc chính hiện tại
+          </span>
+        )}
       </button>
       {!template && t.origin_id === null && !t.done_at && (
         <button
-          className="icon-btn plan"
+          className={cn(
+            iconBtn,
+            "flex-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
+            planned && "text-sun-strong hover:text-sun-strong",
+          )}
           aria-pressed={planned}
           title={planned ? "Bỏ khỏi hôm nay" : "Đưa vào hôm nay"}
           aria-label={planned ? `Bỏ "${t.title}" khỏi hôm nay` : `Đưa "${t.title}" vào hôm nay`}
@@ -449,12 +494,12 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
 function Fold({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   if (count === 0) return null;
   return (
-    <details className="fold list-fold">
-      <summary>
+    <details className={fold}>
+      <summary className="px-3 py-2 font-semibold">
         {title}
-        <span>{count}</span>
+        <span className="ml-auto text-small font-normal tabular-nums">{count}</span>
       </summary>
-      <ul className="task-list">{children}</ul>
+      <ul className={cn(taskList, "mb-2")}>{children}</ul>
     </details>
   );
 }
@@ -510,8 +555,8 @@ export function TasksPage() {
   if (!tasks) {
     return (
       <>
-        <div className="page-head">
-          <h1>Việc</h1>
+        <div className={pageHead}>
+          <h1 className={pageTitle}>Việc</h1>
         </div>
         {loadError && <LoadError text={loadError} retry={bump} />}
       </>
@@ -531,13 +576,13 @@ export function TasksPage() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Việc</h1>
+      <div className={pageHead}>
+        <h1 className={pageTitle}>Việc</h1>
       </div>
-      <div className="tasks">
-        <div className="task-col">
+      <div className="grid grid-cols-[minmax(220px,300px)_minmax(0,1fr)] max-[760px]:grid-cols-1 gap-[clamp(18px,2.4vw,30px)] items-start">
+        <div className="grid gap-[22px]">
           <input
-            className="field"
+            className={field}
             value={title}
             placeholder="Thêm việc rồi bấm Enter"
             onChange={(e) => setTitle(e.target.value)}
@@ -545,28 +590,28 @@ export function TasksPage() {
             aria-label="Thêm việc cho hôm nay"
           />
 
-          <section className="list-sec">
-            <header className="list-head">
-              <h2>Hôm nay</h2>
+          <section>
+            <header className="flex flex-wrap items-baseline justify-between gap-2.5 px-3 mb-1">
+              <h2 className="whitespace-nowrap text-mid font-bold">Hôm nay</h2>
               {todayAll.length > 0 && (
-                <span>
+                <span className={cn(muted, "tabular-nums")}>
                   xong {todayDone.length}/{todayAll.length}
                 </span>
               )}
             </header>
-            {todayAll.length === 0 && <p className="list-empty">Việc bạn thêm ở trên sẽ vào đây.</p>}
-            {todayAll.length > 0 && <ul className="task-list">{[...todayOpen, ...todayDone].map(item)}</ul>}
+            {todayAll.length === 0 && <p className={cn(muted, "mx-3 mt-0.5 mb-2.5 leading-[1.5]")}>Việc bạn thêm ở trên sẽ vào đây.</p>}
+            {todayAll.length > 0 && <ul className={taskList}>{[...todayOpen, ...todayDone].map(item)}</ul>}
             {!!day?.leftovers && (
-              <p className="leftover">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-2 py-[9px] px-3 rounded-[10px] bg-sun-wash text-small">
                 Còn {day.leftovers} việc của hôm trước chưa xong.
-                <button className="link small" onClick={pullLeftovers}>
+                <button className={linkSmall} onClick={pullLeftovers}>
                   Đưa vào hôm nay
                 </button>
               </p>
             )}
           </section>
 
-          <div className="folds">
+          <div className="grid gap-1 pt-3 border-t border-line-soft">
             <Fold title="Để sau" count={later.length}>
               {later.map(item)}
             </Fold>
@@ -581,7 +626,7 @@ export function TasksPage() {
         {sel ? (
           <Detail key={sel.id} task={sel} isCurrent={day?.current_task_id === sel.id} related={related} onChange={bump} />
         ) : (
-          <section className="detail detail-empty">
+          <section className={cn(detail, "grid place-items-center text-center text-muted")}>
             <p>
               Viết ra việc đang chiếm chỗ trong đầu bạn.
               <br />

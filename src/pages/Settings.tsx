@@ -9,7 +9,36 @@ import {
 } from "../api";
 import { useApp } from "../App";
 import { LoadError } from "../components/LoadError";
+import {
+  btn,
+  updateBar,
+  updateNotes,
+  cn,
+  field,
+  fold,
+  iconBtn,
+  pageHead,
+  pageTitle,
+  select,
+  stack,
+  switchInput,
+  switchLabel,
+  textarea,
+} from "../ui";
 import { APP_VERSION, INSTALL_COMMAND } from "../update";
+
+// One settings block: a heading column beside its controls (stacked when narrow).
+const SECTION = "grid grid-cols-[220px_minmax(0,1fr)] gap-x-9 gap-y-2 border-t border-line py-[26px] max-[760px]:grid-cols-1";
+const HEAD_TITLE = "mb-1 text-base font-bold";
+const HEAD_TEXT = "text-small text-muted";
+const BODY = "grid min-w-0 content-start gap-3.5";
+// Direct children of BODY that would otherwise run the full width.
+const NARROW = "max-w-[440px]";
+const LABEL = "grid gap-1.5 text-small text-ink-2";
+const NUM_GRID = cn("grid grid-cols-2 gap-3.5", NARROW);
+const STATUS = "flex flex-wrap items-center gap-2.5";
+const DOT = "size-[9px] rounded-full bg-muted";
+const MUTED_SMALL = "text-small text-muted";
 
 function Num({
   label,
@@ -25,10 +54,10 @@ function Num({
   onChange: (n: number) => void;
 }) {
   return (
-    <label>
+    <label className={LABEL}>
       {label}
       <input
-        className="field"
+        className={field}
         type="number"
         min={min}
         max={max}
@@ -62,37 +91,37 @@ function UpdateSection() {
   };
 
   return (
-    <section className="set-section" id="update">
-      <div className="set-head">
-        <h2>Phiên bản {APP_VERSION}</h2>
-        <p>App tự kiểm tra bản mới lúc mở và mỗi 6 giờ.</p>
+    <section className={SECTION} id="update">
+      <div>
+        <h2 className={HEAD_TITLE}>Phiên bản {APP_VERSION}</h2>
+        <p className={HEAD_TEXT}>App tự kiểm tra bản mới lúc mở và mỗi 6 giờ.</p>
       </div>
-      <div className="set-body">
-        <div className="status-line">
+      <div className={BODY}>
+        <div className={STATUS}>
           {u.checking ? (
             <>
-              <i />
+              <i className={DOT} />
               Đang kiểm tra bản mới
             </>
           ) : u.available ? (
             <>
-              <i className="new" />
+              <i className={cn(DOT, "bg-sun")} />
               Có bản {u.latest}.
             </>
           ) : u.latest ? (
             <>
-              <i className="ok" />
+              <i className={cn(DOT, "bg-calm")} />
               Đang là bản mới nhất.
             </>
           ) : null}
-          {u.checkedAt && !u.checking && <span className="small muted">Kiểm tra lúc {clockOf(u.checkedAt)}</span>}
-          <button className="btn" onClick={() => u.check()} disabled={u.checking || installing !== null}>
+          {u.checkedAt && !u.checking && <span className={MUTED_SMALL}>Kiểm tra lúc {clockOf(u.checkedAt)}</span>}
+          <button className={btn()} onClick={() => u.check()} disabled={u.checking || installing !== null}>
             Kiểm tra cập nhật
           </button>
         </div>
 
         {u.available && u.notes && (
-          <ul className="update-notes">
+          <ul className={updateNotes}>
             {u.notes
               .split("\n")
               .filter((l) => l.trim())
@@ -102,32 +131,32 @@ function UpdateSection() {
           </ul>
         )}
         {u.available && u.canInstall && (
-          <div className="stack">
-            <button className="btn primary" onClick={u.install} disabled={installing !== null || focusing}>
+          <div className={cn(stack, NARROW)}>
+            <button className={btn("primary")} onClick={u.install} disabled={installing !== null || focusing}>
               {installing === null ? `Cập nhật lên ${u.latest}` : `Đang tải ${Math.round(installing * 100)}%`}
             </button>
-            {installing !== null && <progress className="update-bar" value={installing} max={1} />}
-            <p className="small muted">
+            {installing !== null && <progress className={updateBar} value={installing} max={1} />}
+            <p className={MUTED_SMALL}>
               {focusing
                 ? "Đang tập trung. Xong phiên rồi hãy cập nhật."
                 : "App tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên."}
             </p>
           </div>
         )}
-        {u.installError && <p className="error">{u.installError}</p>}
+        {u.installError && <p className="text-danger">{u.installError}</p>}
 
-        <p className="small muted">
+        <p className={MUTED_SMALL}>
           {u.available
             ? "Hoặc thoát app, chạy lệnh dưới trong Terminal rồi mở lại. Dữ liệu vẫn giữ nguyên."
             : "Lệnh này cài app trên máy mới, và cập nhật lên bản mới nhất khi chạy lại."}
         </p>
-        <div className="install-cmd">
-          <code>{INSTALL_COMMAND}</code>
-          <button className="btn" onClick={copy}>
+        <div className="flex max-w-[440px] items-center gap-2">
+          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[10px] border border-line bg-raised px-3 py-[9px] font-[family-name:monospace] text-small select-all">{INSTALL_COMMAND}</code>
+          <button className={btn()} onClick={copy}>
             {copied ? "Đã chép" : "Chép lệnh"}
           </button>
         </div>
-        {u.error && <p className="small muted">{u.error}</p>}
+        {u.error && <p className={MUTED_SMALL}>{u.error}</p>}
       </div>
     </section>
   );
@@ -215,29 +244,29 @@ export function SettingsPage() {
   );
 
   const blockSection = (
-    <section className="set-section">
-      <div className="set-head">
-        <h2>Chặn xao nhãng</h2>
-        <p>Chỉ trong lúc tập trung. Hết phiên là mọi thứ mở lại như cũ.</p>
+    <section className={SECTION}>
+      <div>
+        <h2 className={HEAD_TITLE}>Chặn xao nhãng</h2>
+        <p className={HEAD_TEXT}>Chỉ trong lúc tập trung. Hết phiên là mọi thứ mở lại như cũ.</p>
       </div>
-      <div className="set-body">
-        <label className="switch">
-          <input type="checkbox" checked={s.block_sites} onChange={(e) => set({ block_sites: e.target.checked })} />
+      <div className={BODY}>
+        <label className={switchLabel}>
+          <input className={switchInput} type="checkbox" checked={s.block_sites} onChange={(e) => set({ block_sites: e.target.checked })} />
           Chặn các trang web này trên mọi trình duyệt
         </label>
         {s.block_sites && (
           <>
             {blocker && !blocker.helper_ready && (
-              <div className="status-line">
-                <i />
+              <div className={STATUS}>
+                <i className={DOT} />
                 Cần cài bộ chặn một lần, máy sẽ hỏi mật khẩu quản trị.
-                <button className="btn" disabled={busy} onClick={() => install()}>
+                <button className={btn()} disabled={busy} onClick={() => install()}>
                   Cài bộ chặn
                 </button>
               </div>
             )}
             <textarea
-              className="field"
+              className={cn(textarea, NARROW)}
               rows={4}
               value={sites}
               onChange={(e) => setSites(e.target.value)}
@@ -248,20 +277,20 @@ export function SettingsPage() {
           </>
         )}
         {isMac && (
-          <label className="switch">
-            <input type="checkbox" checked={s.block_apps} onChange={(e) => set({ block_apps: e.target.checked })} />
+          <label className={switchLabel}>
+            <input className={switchInput} type="checkbox" checked={s.block_apps} onChange={(e) => set({ block_apps: e.target.checked })} />
             Ẩn các app gây xao nhãng khi chúng được mở
           </label>
         )}
         {isMac && s.block_apps && (
           <>
             {s.blocked_apps.length > 0 && (
-              <div className="app-tags">
+              <div className="flex flex-wrap gap-1.5">
                 {s.blocked_apps.map((a) => (
-                  <span className="app-tag" key={a.bundle_id}>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-raised py-0.5 pr-1 pl-3" key={a.bundle_id}>
                     {a.name}
                     <button
-                      className="icon-btn"
+                      className={iconBtn}
                       aria-label={`Bỏ ${a.name}`}
                       onClick={() => set({ blocked_apps: s.blocked_apps.filter((b) => b.bundle_id !== a.bundle_id) })}
                     >
@@ -273,9 +302,9 @@ export function SettingsPage() {
                 ))}
               </div>
             )}
-            <div className="stack">
+            <div className={cn(stack, NARROW)}>
               <select
-                className="field"
+                className={select}
                 value=""
                 onFocus={() => api.runningApps().then(setApps, () => {})}
                 onChange={(e) => {
@@ -299,26 +328,26 @@ export function SettingsPage() {
   );
 
   return (
-    <div className="settings">
-      <div className="page-head">
-        <h1>Cài đặt</h1>
-        <p className={saved ? "saved-note on" : "saved-note"}>{saved ? "Đã lưu" : "Thay đổi được lưu ngay"}</p>
+    <div className="max-w-[50em] pb-10">
+      <div className={pageHead}>
+        <h1 className={pageTitle}>Cài đặt</h1>
+        <p className={cn("text-muted transition-[color] duration-200", saved && "font-semibold text-calm")}>{saved ? "Đã lưu" : "Thay đổi được lưu ngay"}</p>
       </div>
 
-      <section className="set-section">
-        <div className="set-head">
-          <h2>Phiên tập trung</h2>
-          <p>Hết giờ thì nhắc nhẹ chứ không dừng phiên.</p>
+      <section className={SECTION}>
+        <div>
+          <h2 className={HEAD_TITLE}>Phiên tập trung</h2>
+          <p className={HEAD_TEXT}>Hết giờ thì nhắc nhẹ chứ không dừng phiên.</p>
         </div>
-        <div className="set-body">
-          <div className="num-grid">
+        <div className={BODY}>
+          <div className={NUM_GRID}>
             <Num label="Phút mỗi phiên" value={s.focus_minutes} min={1} max={240} onChange={(n) => set({ focus_minutes: n })} />
             <Num label="Phút nghỉ" value={s.break_minutes} min={1} max={60} onChange={(n) => set({ break_minutes: n })} />
           </div>
-          <label className="field-label">
+          <label className={cn(LABEL, NARROW)}>
             Các mốc phút để chọn nhanh
             <input
-              className="field"
+              className={field}
               value={quick}
               placeholder="10, 15, 25, 45"
               onChange={(e) => setQuick(e.target.value)}
@@ -332,15 +361,20 @@ export function SettingsPage() {
 
       <UpdateSection />
 
-      <details className="fold set-more">
+      <details
+        className={cn(
+          fold,
+          "border-t border-line [&>summary]:py-5 [&>summary]:font-semibold open:[&>summary]:pb-1",
+        )}
+      >
         <summary>Tuỳ chọn khác</summary>
 
-        <section className="set-section">
-          <div className="set-head">
-            <h2>Nhịp trong ngày</h2>
+        <section className={SECTION}>
+          <div>
+            <h2 className={HEAD_TITLE}>Nhịp trong ngày</h2>
           </div>
-          <div className="set-body">
-            <div className="num-grid">
+          <div className={BODY}>
+            <div className={NUM_GRID}>
               <Num label="Số phiên mỗi ngày" value={s.daily_goal} min={1} max={20} onChange={(n) => set({ daily_goal: n })} />
               <Num
                 label="Nhắc lại sau (phút)"
@@ -353,15 +387,16 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="set-section">
-          <div className="set-head">
-            <h2>Khung nổi</h2>
-            <p>Khung nhỏ luôn nằm trên cùng, hiện giờ còn lại và bước đang làm.</p>
+        <section className={SECTION}>
+          <div>
+            <h2 className={HEAD_TITLE}>Khung nổi</h2>
+            <p className={HEAD_TEXT}>Khung nhỏ luôn nằm trên cùng, hiện giờ còn lại và bước đang làm.</p>
           </div>
-          <div className="set-body">
-            <div className="switches">
-              <label className="switch">
+          <div className={BODY}>
+            <div className="grid gap-3">
+              <label className={switchLabel}>
                 <input
+                  className={switchInput}
                   type="checkbox"
                   checked={s.pill_enabled}
                   disabled={s.focus_fullscreen}
@@ -369,8 +404,9 @@ export function SettingsPage() {
                 />
                 Hiện khung nổi khi tập trung
               </label>
-              <label className="switch sub">
+              <label className={cn(switchLabel, "pl-[46px]")}>
                 <input
+                  className={switchInput}
                   type="checkbox"
                   checked={s.pill_all_screens}
                   disabled={!s.pill_enabled || s.focus_fullscreen}
@@ -378,8 +414,9 @@ export function SettingsPage() {
                 />
                 Trên mọi màn hình
               </label>
-              <label className="switch">
+              <label className={switchLabel}>
                 <input
+                  className={switchInput}
                   type="checkbox"
                   checked={s.focus_fullscreen}
                   onChange={(e) => set({ focus_fullscreen: e.target.checked })}
@@ -390,17 +427,17 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="set-section">
-          <div className="set-head">
-            <h2>Phím ghi nhanh ý nghĩ</h2>
-            <p>
+        <section className={SECTION}>
+          <div>
+            <h2 className={HEAD_TITLE}>Phím ghi nhanh ý nghĩ</h2>
+            <p className={HEAD_TEXT}>
               Dùng được ở mọi app. Ví dụ <kbd>Alt+Shift+Space</kbd>.
             </p>
           </div>
-          <div className="set-body">
-            <input className="field" value={s.capture_shortcut} onChange={(e) => set({ capture_shortcut: e.target.value })} />
+          <div className={BODY}>
+            <input className={cn(field, NARROW)} value={s.capture_shortcut} onChange={(e) => set({ capture_shortcut: e.target.value })} />
             {!isMac && (
-              <p className="small muted">
+              <p className={MUTED_SMALL}>
                 Trên Ubuntu, phím này chỉ chạy ở phiên đăng nhập Xorg. Ở phiên Wayland, ghi nhanh từ biểu tượng
                 Một Việc trên thanh trên cùng.
               </p>
@@ -408,36 +445,36 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="set-section">
-          <div className="set-head">
-            <h2>AI chia nhỏ việc</h2>
-            <p>Dùng Claude Code trên máy. Chỉ tên việc được gửi đi.</p>
+        <section className={SECTION}>
+          <div>
+            <h2 className={HEAD_TITLE}>AI chia nhỏ việc</h2>
+            <p className={HEAD_TEXT}>Dùng Claude Code trên máy. Chỉ tên việc được gửi đi.</p>
           </div>
-          <div className="set-body">
-            <div className="status-line">
-              <i className={claude ? "ok" : ""} />
+          <div className={BODY}>
+            <div className={STATUS}>
+              <i className={cn(DOT, claude && "bg-calm")} />
               {claude === undefined
                 ? "Đang kiểm tra Claude Code"
                 : claude
                   ? `Đã có Claude Code ${claude.replace(" (Claude Code)", "")}`
                   : "Chưa thấy Claude Code. Cài bằng: curl -fsSL https://claude.ai/install.sh | bash"}
             </div>
-            <label className="switch">
-              <input type="checkbox" checked={s.ai_claude_login} onChange={(e) => set({ ai_claude_login: e.target.checked })} />
+            <label className={switchLabel}>
+              <input className={switchInput} type="checkbox" checked={s.ai_claude_login} onChange={(e) => set({ ai_claude_login: e.target.checked })} />
               Dùng tài khoản claude.ai đã đăng nhập
             </label>
           </div>
         </section>
 
         {blocker?.helper_ready && (
-          <section className="set-section">
-            <div className="set-head">
-              <h2>Bộ chặn trang web</h2>
-              <p>Đã cài. Gỡ nếu không cần chặn trang web nữa.</p>
+          <section className={SECTION}>
+            <div>
+              <h2 className={HEAD_TITLE}>Bộ chặn trang web</h2>
+              <p className={HEAD_TEXT}>Đã cài. Gỡ nếu không cần chặn trang web nữa.</p>
             </div>
-            <div className="set-body">
-              <div className="stack">
-                <button className="btn ghost" disabled={busy || focus.kind === "focus"} onClick={() => install(true)}>
+            <div className={BODY}>
+              <div className={cn(stack, NARROW)}>
+                <button className={btn("ghost")} disabled={busy || focus.kind === "focus"} onClick={() => install(true)}>
                   Gỡ bộ chặn
                 </button>
               </div>

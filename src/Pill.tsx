@@ -6,6 +6,11 @@ import { api, errText, nextStep, tree, type FocusStatus, type Task } from "./api
 import { on } from "./bridge";
 import { Disc, clock } from "./components/Disc";
 import { useOnce } from "./hooks";
+import { cn } from "./ui";
+
+const actionBtn =
+  "size-[26px] rounded-full grid place-items-center text-[#c9cfe0] bg-white/7 hover:bg-white/16 hover:text-white " +
+  "transition-[background,color] duration-150 ease-[ease] focus-visible:outline-offset-0 [&_svg]:size-3";
 
 const IDLE: FocusStatus = { kind: null, task_id: null, task_title: "", planned_secs: 0, elapsed_secs: 0, paused: false };
 
@@ -16,7 +21,10 @@ export function Pill() {
   const [flash, setFlash] = useState<{ key: number; text: string } | null>(null);
 
   useEffect(() => {
-    document.documentElement.classList.add("pill-doc");
+    // A see-through window exactly the pill's size.
+    document.documentElement.classList.add("bg-transparent", "overflow-hidden");
+    document.body.classList.add("bg-transparent", "overflow-hidden");
+    document.getElementById("root")?.classList.add("w-[292px]", "h-16");
     const load = () => {
       api.listTasks().then(setTasks, (e) => show(errText(e)));
       api.getDay().then((d) => setCurrentId(d.current_task_id), () => {});
@@ -68,24 +76,49 @@ export function Pill() {
 
   return (
     <div
-      className={`pill${over ? " over" : ""}${focus.paused ? " paused" : ""}`}
+      className={cn(
+        // Night colours whatever the system scheme.
+        "[--color-face:#161b2d] [--color-face-drained:#232a42] [--color-ink:#eef1f8] [--color-muted:#9aa2bb]",
+        "relative m-1 h-14 flex items-center gap-[9px] pl-2.5 pr-[9px] rounded-[28px] bg-[rgb(13_16_29/0.94)] text-ink cursor-grab",
+        // Inner ring only: an outer shadow would be clipped by the window edge
+        // and show as a blurred rectangle around the pill.
+        "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
+        over &&
+          "animate-pill-glow motion-reduce:animate-none motion-reduce:shadow-[inset_0_0_0_2px_rgb(242_160_7/0.9)]",
+      )}
       data-tauri-drag-region
       title="Kéo để di chuyển"
     >
-      <span className="pill-disc" data-tauri-drag-region>
-        <Disc kind="focus" plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={36} />
+      <span className="flex-none grid" data-tauri-drag-region>
+        <Disc kind="focus" plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={36} className="pointer-events-none" />
       </span>
-      <span className="pill-text" data-tauri-drag-region>
-        <b data-tauri-drag-region>{focus.paused ? `Tạm dừng ${digits}` : digits}</b>
-        <span data-tauri-drag-region>{over ? `Hết giờ dự tính. ${title}` : title}</span>
+      <span className="flex-1 min-w-0 grid leading-[1.25]" data-tauri-drag-region>
+        <b
+          className={cn(
+            "pointer-events-none text-[17px] font-extrabold tracking-[-0.02em] tabular-nums text-white",
+            focus.paused && "text-muted text-[14px]",
+          )}
+          data-tauri-drag-region
+        >
+          {focus.paused ? `Tạm dừng ${digits}` : digits}
+        </b>
+        <span
+          className={cn("pointer-events-none text-[11.5px] text-muted truncate", over && "text-[#8fe0cf]")}
+          data-tauri-drag-region
+        >{over ? `Hết giờ dự tính. ${title}` : title}</span>
       </span>
-      <span className="pill-actions">
-        <button onClick={done} title={step ? "Xong bước này" : "Mở app để xong cả việc"} aria-label="Xong bước này">
+      <span className="flex gap-[3px] flex-none">
+        <button
+          className={cn(actionBtn, "bg-sun text-sun-ink hover:bg-[#f8b738] hover:text-sun-ink")}
+          onClick={done}           title={step ? "Xong bước này" : "Mở app để xong cả việc"}
+          aria-label="Xong bước này"
+        >
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3.5 8.5l3 3 6-7" />
           </svg>
         </button>
         <button
+          className={actionBtn}
           onClick={() => run(async () => setFocus(await (focus.paused ? api.focusResume() : api.focusPause())))}
           title={focus.paused ? "Tiếp tục" : "Tạm dừng"}
           aria-label={focus.paused ? "Tiếp tục" : "Tạm dừng"}
@@ -101,14 +134,17 @@ export function Pill() {
             </svg>
           )}
         </button>
-        <button onClick={() => run(api.openMain)} title="Mở Một Việc" aria-label="Mở Một Việc">
+        <button className={actionBtn} onClick={() => run(api.openMain)} title="Mở Một Việc" aria-label="Mở Một Việc">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5" />
           </svg>
         </button>
       </span>
       {flash && (
-        <span className="pill-flash" key={flash.key}>
+        <span
+          className="absolute left-[22px] top-0.5 font-extrabold text-[13px] text-sun pointer-events-none animate-rise-slow"
+          key={flash.key}
+        >
           {flash.text}
         </span>
       )}

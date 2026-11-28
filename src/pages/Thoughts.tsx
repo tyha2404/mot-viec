@@ -3,6 +3,7 @@ import { api, errText, prettyShortcut, type Thought } from "../api";
 import { useApp } from "../App";
 import { LoadError } from "../components/LoadError";
 import { useLoad, useOnce } from "../hooks";
+import { btn, field, link, pageHead, pageTitle } from "../ui";
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -48,12 +49,12 @@ export function ThoughtsPage() {
   const drop = (t: Thought) => act(() => api.deleteThought(t.id));
 
   return (
-    <div className="thoughts">
-      <div className="page-head">
-        <h1>Ý nghĩ</h1>
-        <p>{items.length ? `${items.length} ý đang chờ` : ""}</p>
+    <div className="max-w-[42em]">
+      <div className={pageHead}>
+        <h1 className={pageTitle}>Ý nghĩ</h1>
+        <p className="text-muted">{items.length ? `${items.length} ý đang chờ` : ""}</p>
       </div>
-      <p className="thoughts-intro">
+      <p className="-mt-3 mb-5 max-w-[36em] text-muted">
         Ý nảy ra giữa lúc làm thì cất ở đây, lúc nghỉ hãy xem lại.
         {settings && (
           <>
@@ -63,7 +64,7 @@ export function ThoughtsPage() {
         )}
       </p>
       <input
-        className="field"
+        className={field}
         value={text}
         placeholder="Ghi một ý rồi bấm Enter"
         onChange={(e) => setText(e.target.value)}
@@ -72,21 +73,21 @@ export function ThoughtsPage() {
       {!data ? (
         loadError && <LoadError text={loadError} retry={bump} />
       ) : items.length === 0 ? (
-        <p className="muted" style={{ marginTop: 30 }}>
+        <p className="mt-[30px] text-muted">
           Trống trơn. Đầu óc nhẹ nhõm.
         </p>
       ) : (
-        <ul className="thought-list">
+        <ul className="mt-[22px] rounded-xl bg-raised shadow-soft">
           {items.map((t) => (
-            <li className="thought" key={t.id}>
-              <div className="text">
+            <li className="flex items-center gap-3 py-3 pr-3 pl-4 border-line-soft not-first:border-t" key={t.id}>
+              <div className="flex-1 min-w-0">
                 {t.text}
-                <div className="when">{when(t.created_at)}</div>
+                <div className="text-small text-muted">{when(t.created_at)}</div>
               </div>
-              <button className="btn" onClick={() => toTask(t)}>
+              <button className={btn()} onClick={() => toTask(t)}>
                 Thành việc
               </button>
-              <button className="btn ghost" onClick={() => drop(t)}>
+              <button className={btn("ghost")} onClick={() => drop(t)}>
                 Bỏ
               </button>
             </li>
@@ -94,9 +95,9 @@ export function ThoughtsPage() {
         </ul>
       )}
       {items.length > 0 && (
-        <p className="small muted" style={{ marginTop: 18 }}>
+        <p className="mt-[18px] text-small text-muted">
           Ý nào đã thành việc sẽ nằm trong trang{" "}
-          <button className="link" onClick={() => go("tasks")}>
+          <button className={link} onClick={() => go("tasks")}>
             Việc
           </button>
         </p>
