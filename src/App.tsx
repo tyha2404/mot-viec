@@ -9,6 +9,7 @@ import { ThoughtsPage } from "./pages/Thoughts";
 import { ReviewPage } from "./pages/Review";
 import { SettingsPage } from "./pages/Settings";
 import { useUpdate, type Update } from "./update";
+import { UpdateDialog } from "./components/UpdateDialog";
 
 export type Page = "now" | "tasks" | "thoughts" | "review" | "settings";
 
@@ -158,6 +159,7 @@ export function App() {
   const [points, setPoints] = useState<number | null>(null);
   const [immersed, setImmersed] = useState(!q.has("mini"));
   const [lastSession, setLastSession] = useState<number | null>(null);
+  const [showUpdate, setShowUpdate] = useState(false);
   const toastId = useRef(0);
   const update = useUpdate();
   const toldUpdate = useRef<string | null>(null);
@@ -206,20 +208,18 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
-  // Say once per version that a newer release is out; the rail keeps a
-  // button to it until the app is updated.
-  const { latest, install } = update;
+  // An update this build can install opens the dialog; otherwise Settings
+  // shows the install command.
+  const offerUpdate = () => (update.canInstall ? setShowUpdate(true) : setPage("settings"));
+
+  // Say once per version that an installable release is out; the rail keeps
+  // a button to it until the app is updated.
+  const { available, canInstall, latest } = update;
   useEffect(() => {
-    if (!latest || toldUpdate.current === latest) return;
+    if (!available || !canInstall || !latest || toldUpdate.current === latest) return;
     toldUpdate.current = latest;
-    toast(`Đã có Một Việc ${latest}.`, false, {
-      label: "Cập nhật",
-      run: () => {
-        setPage("settings");
-        install();
-      },
-    });
-  }, [latest, install, toast]);
+    toast(`Có bản mới ${latest}.`, false, { label: "Cập nhật", run: () => setShowUpdate(true) });
+  }, [available, canInstall, latest, toast]);
 
   useEffect(() => {
     api.getDay().then(setDay, (e) => toast(errText(e)));
@@ -282,10 +282,12 @@ export function App() {
               <span className="small">{focus.kind === "break" ? "Mở màn nghỉ" : "Xem phiên"}</span>
             </button>
           )}
-          {update.latest && (
-            <button className="rail-update" onClick={() => setPage("settings")}>
+          {update.available && (
+            <button className="rail-update" onClick={offerUpdate}>
               Có bản {update.latest}
-              <span>{update.installing !== null ? "Đang cập nhật" : "Xem và cập nhật"}</span>
+              <span>
+                {update.installing !== null ? "Đang cập nhật" : update.canInstall ? "Bấm để cập nhật" : "Xem cách cập nhật"}
+              </span>
             </button>
           )}
           {day && (
@@ -333,6 +335,7 @@ export function App() {
         ))}
       </div>
       <Burst burst={burst} />
+      {showUpdate && <UpdateDialog update={update} onClose={() => setShowUpdate(false)} />}
     </AppCtx.Provider>
   );
 }

@@ -1,7 +1,7 @@
 // Sends commands and events to the Tauri backend, or to the in-browser mock
 // when the page runs outside Tauri (`npm run mock`).
 
-const inTauri = "__TAURI_INTERNALS__" in window;
+export const inTauri = "__TAURI_INTERNALS__" in window;
 
 export async function call<T>(cmd: string, args: Record<string, unknown> = {}): Promise<T> {
   if (inTauri) {

@@ -2732,3 +2732,62 @@ html.pill-doc #root {
 .load-error .btn {
   margin-top: 10px;
 }
+
+.install-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.install-cmd code {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--control-r);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: var(--t-small);
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.update-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.update-dialog::backdrop {
+  background: rgb(11 14 25 / 0.35);
+}
+
+.update-dialog h2 {
+  margin: 0 0 6px;
+  font-size: var(--t-big);
+  letter-spacing: -0.02em;
+}
+
+.update-dialog h3 {
+  margin: 18px 0 6px;
+  font-size: var(--t-base);
+}
+
+.update-dialog > .stack,
+.update-dialog > .error,
+.update-dialog > .small {
+  margin-top: 16px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}

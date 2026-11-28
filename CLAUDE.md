@@ -18,7 +18,7 @@ cargo test real_breakdown -- --ignored  # calls the real Claude CLI (spends quot
 ```
 
 Mock URL flags (parsed at the top of `src/mock.ts`): `page=now|tasks|thoughts|review|settings`,
-`focus=1`, `over=1`, `break=1`, `empty=1`, `bad=1`, `mini=1`, `noplan=1`, `sel=<id>`, `update=1`,
+`focus=1`, `over=1`, `break=1`, `empty=1`, `bad=1`, `mini=1`, `noplan=1`, `sel=<id>`, `update=1`, `update=manual`,
 `linux=1` (renders as on Linux: `isMac` in `src/api.ts`).
 
 ## Architecture
@@ -70,8 +70,11 @@ launched from Finder lack the shell PATH, so `login_path()` asks the login shell
 latest GitHub release of `tyha2404/mot-viec` (endpoint and minisign `pubkey` in `tauri.conf.json`).
 `check_update` keeps the found `Update` in `PendingUpdate`; `install_update` refuses during a focus
 session, emits `update-progress`, installs and calls `app.restart()`. `useUpdate` (one instance in `App`,
-exposed as `useApp().update`) checks at start and every 6 hours; a found version toasts once and shows a
-rail button; Settings has the "Phiên bản" section. The version shown comes from `__APP_VERSION__`
+exposed as `useApp().update`) checks at start and every 6 hours: the updater first (`canInstall`), then the
+GitHub `releases/latest` API when the updater fails (repo from `VITE_GITHUB_REPO`, set by `release.yml`).
+An installable version toasts once; the toast and the rail button open `UpdateDialog` (or Settings, with
+the copyable install command, when `canInstall` is false). Settings has the "Phiên bản" section, modelled
+on redmine-logtime's `AboutCard`. The version shown comes from `__APP_VERSION__`
 (`vite.config.ts` reads `tauri.conf.json`). Release pipeline: `scripts/release.sh` bumps all three
 version files and tags; `.github/workflows/release.yml` runs `package-macos.sh`, signs the tarball with
 the `TAURI_SIGNING_PRIVATE_KEY` secret (`scripts/ci/sign-update.sh`) and writes `latest.json`

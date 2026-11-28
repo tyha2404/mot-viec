@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Bản phát hành hỏi GitHub về bản mới trên repo này (src/update.ts).
+  VITE_GITHUB_REPO: ${{ github.repository }}
+
 jobs:
   linux:
     runs-on: ubuntu-22.04

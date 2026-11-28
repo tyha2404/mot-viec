@@ -31,11 +31,13 @@ struct Progress {
 }
 
 fn check_failed(e: &dyn std::fmt::Display) -> String {
+    eprintln!("update check: {e}");
     format!("Không kiểm tra được bản mới ({e}).")
 }
 
 fn failed(e: &dyn std::fmt::Display) -> String {
-    format!("Chưa cập nhật được ({e}). Có thể cài lại bằng lệnh trong README.")
+    eprintln!("update install: {e}");
+    format!("Chưa cập nhật trong app được ({e}). Dùng lệnh cài trong Cài đặt → Phiên bản.")
 }
 
 async fn find(app: &AppHandle) -> R<Option<Update>> {

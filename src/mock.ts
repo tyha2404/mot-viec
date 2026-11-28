@@ -3,7 +3,8 @@
 // &focus=1 (a session running), &over=1 (running over), &break=1, &empty=1,
 // &bad=1 (bad-day mode), &mini=1 (session running, immersive screen minimised),
 // &noplan=1 (nothing planned for today), &sel=<task id> (Tasks page selection),
-// &update=1 (a newer release is out).
+// &update=1 (a newer release is out), &update=manual (one is out but the updater
+// cannot install it, so Settings shows the install command).
 import type { BlockedApp, Day, FocusStatus, NewStep, Review, Settings, Task, Thought } from "./api";
 
 const q = new URLSearchParams(location.search);
@@ -343,9 +344,12 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       return "2.1.332 (Claude Code)";
     case "check_update":
       await wait(500);
+      if (q.get("update") === "manual") throw "Không kiểm tra được bản mới (no platform found).";
       return q.has("update")
         ? { version: "0.2.0", current_version: __APP_VERSION__, notes: "Khung nổi nhớ vị trí theo từng màn hình.\nSửa lỗi đồng hồ menu bar." }
         : null;
+    case "github_latest":
+      return q.get("update") === "manual" ? "0.2.0" : null;
     case "install_update":
       if (active?.kind === "focus") throw "Đang tập trung. Xong phiên rồi hãy cập nhật.";
       for (let d = 0; d <= 10; d++) {

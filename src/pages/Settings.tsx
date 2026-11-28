@@ -9,7 +9,7 @@ import {
 } from "../api";
 import { useApp } from "../App";
 import { LoadError } from "../components/LoadError";
-import { APP_VERSION } from "../update";
+import { APP_VERSION, INSTALL_COMMAND } from "../update";
 
 function Num({
   label,
@@ -39,60 +39,95 @@ function Num({
   );
 }
 
+function clockOf(ms: number): string {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/** This build's version, whether a newer one is out, and how to get it. */
 function UpdateSection() {
   const { update: u, focus } = useApp();
+  const [copied, setCopied] = useState(false);
   const focusing = focus.kind === "focus";
-  const status = u.checking
-    ? "Đang kiểm tra bản mới"
-    : u.error
-      ? u.error
-      : u.checkedAt
-        ? "Đang là bản mới nhất."
-        : "App tự kiểm tra bản mới mỗi 6 giờ.";
+  const installing = u.installing;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(INSTALL_COMMAND);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // The clipboard can be blocked; the command stays selectable.
+    }
+  };
 
   return (
-    <section className="set-section">
+    <section className="set-section" id="update">
       <div className="set-head">
         <h2>Phiên bản {APP_VERSION}</h2>
-        <p>Cập nhật xong app tự mở lại. Việc và điểm vẫn giữ nguyên.</p>
+        <p>App tự kiểm tra bản mới lúc mở và mỗi 6 giờ.</p>
       </div>
       <div className="set-body">
-        {u.installing !== null ? (
-          <div className="stack">
-            <div className="status-line">
+        <div className="status-line">
+          {u.checking ? (
+            <>
+              <i />
+              Đang kiểm tra bản mới
+            </>
+          ) : u.available ? (
+            <>
               <i className="new" />
-              Đang cập nhật lên {u.latest}: {Math.round(u.installing * 100)}%
-            </div>
-            <progress className="update-bar" value={u.installing} max={1} />
-          </div>
-        ) : u.latest ? (
+              Có bản {u.latest}.
+            </>
+          ) : u.latest ? (
+            <>
+              <i className="ok" />
+              Đang là bản mới nhất.
+            </>
+          ) : null}
+          {u.checkedAt && !u.checking && <span className="small muted">Kiểm tra lúc {clockOf(u.checkedAt)}</span>}
+          <button className="btn" onClick={() => u.check()} disabled={u.checking || installing !== null}>
+            Kiểm tra cập nhật
+          </button>
+        </div>
+
+        {u.available && u.notes && (
+          <ul className="update-notes">
+            {u.notes
+              .split("\n")
+              .filter((l) => l.trim())
+              .map((l, i) => (
+                <li key={i}>{l.replace(/^[-*]\s*/, "")}</li>
+              ))}
+          </ul>
+        )}
+        {u.available && u.canInstall && (
           <div className="stack">
-            <div className="status-line">
-              <i className="new" />
-              Đã có bản {u.latest}.
-            </div>
-            {u.notes && (
-              <ul className="update-notes">
-                {u.notes.split("\n").filter((l) => l.trim()).map((l, i) => (
-                  <li key={i}>{l.replace(/^[-*]\s*/, "")}</li>
-                ))}
-              </ul>
-            )}
-            <button className="btn primary" disabled={focusing} onClick={u.install}>
-              Cập nhật lên {u.latest}
+            <button className="btn primary" onClick={u.install} disabled={installing !== null || focusing}>
+              {installing === null ? `Cập nhật lên ${u.latest}` : `Đang tải ${Math.round(installing * 100)}%`}
             </button>
-            {focusing && <p className="small muted">Xong phiên tập trung rồi hãy cập nhật.</p>}
-          </div>
-        ) : (
-          <div className="status-line">
-            <i className={u.checkedAt && !u.error && !u.checking ? "ok" : ""} />
-            {status}
-            <button className="btn" disabled={u.checking} onClick={u.check}>
-              Kiểm tra cập nhật
-            </button>
+            {installing !== null && <progress className="update-bar" value={installing} max={1} />}
+            <p className="small muted">
+              {focusing
+                ? "Đang tập trung. Xong phiên rồi hãy cập nhật."
+                : "App tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên."}
+            </p>
           </div>
         )}
         {u.installError && <p className="error">{u.installError}</p>}
+
+        <p className="small muted">
+          {u.available
+            ? "Hoặc thoát app, chạy lệnh dưới trong Terminal rồi mở lại. Dữ liệu vẫn giữ nguyên."
+            : "Lệnh này cài app trên máy mới, và cập nhật lên bản mới nhất khi chạy lại."}
+        </p>
+        <div className="install-cmd">
+          <code>{INSTALL_COMMAND}</code>
+          <button className="btn" onClick={copy}>
+            {copied ? "Đã chép" : "Chép lệnh"}
+          </button>
+        </div>
+        {u.error && <p className="small muted">{u.error}</p>}
       </div>
     </section>
   );

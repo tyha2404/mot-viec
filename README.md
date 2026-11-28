@@ -52,12 +52,17 @@ Những thứ cài thêm khi cần:
 
 App tự kiểm tra bản mới lúc mở và sau mỗi 6 giờ. Khi có bản mới:
 
-- Một thông báo nhỏ hiện ở cuối cửa sổ, bấm **Cập nhật** để cài ngay.
-- Thanh bên trái có ô **Có bản X.Y.Z** cho tới khi bạn cập nhật. Bấm vào ô này để mở Cài đặt.
+- Một thông báo nhỏ hiện ở cuối cửa sổ (mỗi phiên bản một lần). Bấm **Cập nhật** để mở hộp thoại cập
+  nhật, có phần "Có gì mới" và nút **Cập nhật và mở lại**.
+- Thanh bên trái có ô **Có bản X.Y.Z** cho tới khi bạn cập nhật. Bấm vào ô này cũng mở hộp thoại đó.
 
-Muốn tự kiểm tra: **Cài đặt → Phiên bản → Kiểm tra cập nhật**. Nếu có bản mới, mục này hiện phần
-"Có gì mới" và nút **Cập nhật lên X.Y.Z**. App tải bản mới, kiểm tra chữ ký rồi tự mở lại. Việc,
-điểm và cài đặt vẫn giữ nguyên.
+App tải bản mới, kiểm tra chữ ký rồi tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên.
+
+Muốn tự kiểm tra: **Cài đặt → Phiên bản → Kiểm tra cập nhật**. Mục này cho biết đang là bản nào, lần kiểm
+tra gần nhất, và có nút **Cập nhật lên X.Y.Z** khi có bản mới.
+
+Nếu app không tự cài được (mất mạng giữa chừng, bản phát hành chưa được ký), app vẫn hỏi GitHub để biết có
+bản mới. Khi đó ô ở thanh bên ghi "Xem cách cập nhật" và mở Cài đặt, nơi có lệnh cài để chép.
 
 Trong lúc đang tập trung, app không cho cập nhật để khỏi cắt ngang phiên. Xong phiên rồi hãy bấm.
 Trên Ubuntu, máy hỏi mật khẩu quản trị khi cài gói mới.
@@ -127,7 +132,7 @@ cargo test real_breakdown -- --ignored  # gọi Claude thật (tốn quota)
 ```
 
 Các cờ của mock: `page=now|tasks|thoughts|review|settings`, `focus=1`, `over=1`,
-`break=1`, `empty=1`, `bad=1`, `mini=1` (phiên đang chạy nhưng màn tập trung đã thu nhỏ), `noplan=1` (chưa lên kế hoạch hôm nay), `sel=<id>` (chọn sẵn một việc ở trang Việc), `update=1` (giả lập có bản mới 0.2.0), `linux=1` (giao diện như trên Ubuntu).
+`break=1`, `empty=1`, `bad=1`, `mini=1` (phiên đang chạy nhưng màn tập trung đã thu nhỏ), `noplan=1` (chưa lên kế hoạch hôm nay), `sel=<id>` (chọn sẵn một việc ở trang Việc), `update=1` (giả lập có bản mới 0.2.0), `update=manual` (có bản mới nhưng app không tự cài được), `linux=1` (giao diện như trên Ubuntu).
 
 ## Phát hành bản mới
 
