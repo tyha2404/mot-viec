@@ -1,0 +1,47 @@
+#!/bin/bash
+# Một Việc: site blocker helper. Installed root-owned at
+# /usr/local/libexec/mot-viec-hosts and allowed for one user through
+# /etc/sudoers.d/mot-viec, so focus sessions can block sites without a
+# password prompt. It only ever rewrites its own marked block in /etc/hosts.
+#
+#   mot-viec-hosts on example.com other.org   # replace the block
+#   mot-viec-hosts off                        # remove the block
+set -euo pipefail
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+
+HOSTS=/etc/hosts
+BEGIN='# >>> mot-viec block'
+END='# <<< mot-viec block'
+LABEL='[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+HOST_RE="^${LABEL}(\.${LABEL})+$"
+
+mode="${1:-}"
+case "$mode" in
+  on|off) shift ;;
+  *) echo "usage: $0 on <domain>... | off" >&2; exit 2 ;;
+esac
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+awk -v b="$BEGIN" -v e="$END" '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$HOSTS" > "$tmp"
+
+if [ "$mode" = on ]; then
+  count=0
+  {
+    echo "$BEGIN"
+    for d in "$@"; do
+      [ "$count" -ge 200 ] && break
+      if [ "${#d}" -le 253 ] && [[ "$d" =~ $HOST_RE ]]; then
+        d="${d#www.}"
+        printf '0.0.0.0 %s\n0.0.0.0 www.%s\n:: %s\n:: www.%s\n' "$d" "$d" "$d" "$d"
+        count=$((count + 1))
+      fi
+    done
+    echo "$END"
+  } >> "$tmp"
+fi
+
+# Write in place so the file keeps its owner and mode.
+cat "$tmp" > "$HOSTS"
+dscacheutil -flushcache 2>/dev/null || true
+killall -HUP mDNSResponder 2>/dev/null || true
