@@ -92,7 +92,8 @@ export const api = {
   setPlan: (id: number, on: boolean) => call<void>("set_plan", { id, on }),
   planLeftovers: () => call<number>("plan_leftovers"),
   setRepeat: (id: number, mask: number) => call<void>("set_repeat", { id, mask }),
-  breakdown: (id: number, note: string) => call<NewStep[]>("breakdown_task", { id, note }),
+  breakdown: (id: number, note: string, redo = false) => call<NewStep[]>("breakdown_task", { id, note, redo }),
+  clearSteps: (id: number, onlyOpen: boolean) => call<Task[]>("clear_steps", { id, onlyOpen }),
 
   listThoughts: () => call<Thought[]>("list_thoughts"),
   addThought: (text: string) => call<void>("add_thought", { text }),

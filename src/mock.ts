@@ -211,7 +211,20 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       if (parent) syncCopy(parent);
       return;
     }
+    case "clear_steps": {
+      const gone = tasks.filter((t) => t.parent_id === a.id && (!a.onlyOpen || !t.done_at));
+      tasks = tasks.filter((t) => !gone.includes(t));
+      syncCopy(a.id);
+      emit("data-changed", null);
+      return gone;
+    }
     case "breakdown_task":
+      if (a.redo)
+        return [
+          { title: "Mở số liệu tuần và chép 3 con số chính", minutes: 5 },
+          { title: "Viết một câu cho mỗi con số", minutes: 10 },
+          { title: "Gửi bản nháp cho trưởng nhóm", minutes: 5 },
+        ];
       return [
         { title: "Mở tài liệu và đọc lướt các tiêu đề", minutes: 3 },
         { title: "Gạch ra 3 ý chính cần làm", minutes: 10 },

@@ -111,22 +111,29 @@ export function useSession() {
 }
 
 /** One click: Claude splits the task into small steps and they are added
- *  right away, with an undo in the toast instead of a review screen. */
+ *  right away, with an undo in the toast instead of a review screen.
+ *  `redo` keeps the finished steps and replaces the rest with a new split. */
 export function useBreakdown() {
   const { toast, bump } = useApp();
   const [busy, setBusy] = useState<number | null>(null);
-  const split = async (taskId: number) => {
+
+  const restore = (taskId: number, added: Task[], removed: Task[]) => async () => {
+    for (const s of added) await api.deleteTask(s.id);
+    if (removed.length) await api.addSteps(taskId, removed.map(({ title, minutes }) => ({ title, minutes })));
+    bump();
+  };
+
+  const split = async (taskId: number, redo = false) => {
     setBusy(taskId);
     try {
-      const steps = await api.breakdown(taskId, "");
+      // Ask first, so a failed request never loses the old steps.
+      const steps = await api.breakdown(taskId, "", redo);
+      const removed = redo ? await api.clearSteps(taskId, true) : [];
       const added = await api.addSteps(taskId, steps);
       bump();
-      toast(`Đã chia thành ${added.length} bước nhỏ.`, false, {
+      toast(`Đã ${redo ? "chia lại" : "chia"} thành ${added.length} bước.`, false, {
         label: "Hoàn tác",
-        run: async () => {
-          for (const s of added) await api.deleteTask(s.id);
-          bump();
-        },
+        run: restore(taskId, added, removed),
       });
     } catch (e) {
       toast(errText(e));
@@ -134,7 +141,18 @@ export function useBreakdown() {
       setBusy(null);
     }
   };
-  return { busy, split };
+
+  const clearAll = async (taskId: number) => {
+    try {
+      const removed = await api.clearSteps(taskId, false);
+      bump();
+      toast(`Đã xoá ${removed.length} bước.`, false, { label: "Hoàn tác", run: restore(taskId, [], removed) });
+    } catch (e) {
+      toast(errText(e));
+    }
+  };
+
+  return { busy, split, clearAll };
 }
 
 /** Typing in a field should never trigger page shortcuts. */

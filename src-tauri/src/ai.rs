@@ -51,7 +51,9 @@ fn schema() -> Value {
     })
 }
 
-pub fn prompt(title: &str, note: &str, existing: &[String]) -> String {
+/// `existing`: steps to keep (already there or already done). `rejected`: a
+/// previous split the user found unhelpful, to be replaced by a different one.
+pub fn prompt(title: &str, note: &str, existing: &[String], rejected: &[String]) -> String {
     let mut p = String::from(
         "Bạn giúp một người bị ADHD bắt đầu và làm xong một việc. \
          Chia việc dưới đây thành 3 đến 8 bước cụ thể, theo đúng thứ tự làm.\n\n\
@@ -70,6 +72,15 @@ pub fn prompt(title: &str, note: &str, existing: &[String]) -> String {
     if !existing.is_empty() {
         p.push_str("Các bước đã có (đừng lặp lại, chỉ thêm phần còn thiếu):\n");
         for s in existing {
+            p.push_str(&format!("- {s}\n"));
+        }
+    }
+    if !rejected.is_empty() {
+        p.push_str(
+            "Cách chia trước đây chưa hợp lý với người dùng. Hãy chia lại theo cách khác \
+             (gộp hoặc tách khác đi, sát với việc thật hơn), đừng chép lại các bước này:\n",
+        );
+        for s in rejected {
             p.push_str(&format!("- {s}\n"));
         }
     }
@@ -107,6 +118,7 @@ pub async fn breakdown(
     title: &str,
     note: &str,
     existing: &[String],
+    rejected: &[String],
     claude_login: bool,
 ) -> Result<Vec<NewStep>, String> {
     let workdir = std::env::temp_dir().join("mot-viec-ai");
@@ -156,7 +168,7 @@ pub async fn breakdown(
     })?;
     if let Some(mut stdin) = child.stdin.take() {
         stdin
-            .write_all(prompt(title, note, existing).as_bytes())
+            .write_all(prompt(title, note, existing, rejected).as_bytes())
             .await
             .map_err(|e| e.to_string())?;
     }
@@ -199,7 +211,7 @@ mod tests {
 
     #[test]
     fn prompt_lists_existing_steps() {
-        let p = prompt("Ôn thi", "chương 3", &["Mở sách".into()]);
+        let p = prompt("Ôn thi", "chương 3", &["Mở sách".into()], &[]);
         assert!(p.contains("Việc: Ôn thi"));
         assert!(p.contains("chương 3"));
         assert!(p.contains("- Mở sách"));
@@ -209,7 +221,7 @@ mod tests {
     #[tokio::test]
     #[ignore]
     async fn real_breakdown() {
-        let steps = breakdown("Dọn bàn làm việc", "", &[], true).await.unwrap();
+        let steps = breakdown("Dọn bàn làm việc", "", &[], &[], true).await.unwrap();
         assert!(steps.len() >= 3, "{steps:?}");
         eprintln!("{steps:#?}");
     }

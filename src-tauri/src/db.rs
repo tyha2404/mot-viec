@@ -397,6 +397,20 @@ impl Db {
         }
     }
 
+    /// Deletes the steps of a task, or only its unfinished ones. Returns
+    /// what was deleted.
+    pub fn clear_steps(&self, parent: i64, only_open: bool) -> Result<Vec<Task>> {
+        let gone: Vec<Task> = self
+            .steps_of(parent)?
+            .into_iter()
+            .filter(|s| !only_open || s.done_at.is_none())
+            .collect();
+        for s in &gone {
+            self.delete_task(s.id)?;
+        }
+        Ok(gone)
+    }
+
     pub fn delete_task(&self, id: i64) -> Result<()> {
         self.conn
             .execute("DELETE FROM tasks WHERE id = ?", [id])
@@ -1009,6 +1023,20 @@ mod tests {
         assert_eq!(copies, 1);
         assert!(db.today_copy(t.id).unwrap().is_some());
         assert!(db.set_repeat(t.id, 0).is_err());
+    }
+
+    #[test]
+    fn clear_steps_keeps_done_when_asked() {
+        let db = Db::memory().unwrap();
+        let t = db.add_task("Việc", None, None).unwrap();
+        let a = db.add_task("A", Some(t.id), None).unwrap();
+        db.add_task("B", Some(t.id), None).unwrap();
+        db.add_task("C", Some(t.id), None).unwrap();
+        db.set_done(a.id, true).unwrap();
+        assert_eq!(db.clear_steps(t.id, true).unwrap().len(), 2);
+        assert_eq!(db.steps_of(t.id).unwrap().len(), 1);
+        assert_eq!(db.clear_steps(t.id, false).unwrap().len(), 1);
+        assert!(db.steps_of(t.id).unwrap().is_empty());
     }
 
     #[test]

@@ -88,7 +88,7 @@ function TopBar() {
   );
 }
 
-function Progress({ task }: { task: TaskTree }) {
+function Progress({ task, redo, busy }: { task: TaskTree; redo: () => void; busy: boolean }) {
   if (task.steps.length === 0) return null;
   const done = task.steps.filter((s) => s.done_at).length;
   return (
@@ -99,6 +99,9 @@ function Progress({ task }: { task: TaskTree }) {
       <span>
         {done}/{task.steps.length} bước
       </span>
+      <button className="link small" disabled={busy} onClick={redo} title="Giữ các bước đã xong, chia lại phần còn lại">
+        {busy ? "Đang chia lại…" : "Chia lại"}
+      </button>
     </div>
   );
 }
@@ -301,7 +304,7 @@ export function NowPage() {
         <div className="now-text">
           <p className="kicker">Việc tiếp theo</p>
           <h1 className="task-title">{cur.title}</h1>
-          <Progress task={cur} />
+          <Progress task={cur} redo={() => ai.split(cur.id, true)} busy={ai.busy === cur.id} />
 
           {s.step ? (
             <div className="next-step">

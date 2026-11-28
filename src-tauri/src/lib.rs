@@ -161,6 +161,7 @@ pub fn run() {
             commands::update_task,
             commands::move_task,
             commands::set_plan,
+            commands::clear_steps,
             commands::plan_leftovers,
             commands::set_repeat,
             commands::set_done,

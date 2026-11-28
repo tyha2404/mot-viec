@@ -165,16 +165,43 @@ pub fn delete_task(state: State<AppState>, id: i64) -> R<()> {
     }
 }
 
+/// Asks Claude for steps. With `redo`, the open steps are the split being
+/// replaced: Claude keeps the finished ones in mind and splits the rest anew.
 #[tauri::command]
-pub async fn breakdown_task(state: State<'_, AppState>, id: i64, note: String) -> R<Vec<NewStep>> {
-    let (title, existing) = {
+pub async fn breakdown_task(
+    state: State<'_, AppState>,
+    id: i64,
+    note: String,
+    redo: Option<bool>,
+) -> R<Vec<NewStep>> {
+    let redo = redo.unwrap_or(false);
+    let (title, existing, rejected) = {
         let db = state.db.lock().unwrap();
         let task = db.get_task(id)?.ok_or("Không tìm thấy việc.")?;
-        let steps: Vec<String> = db.steps_of(id)?.into_iter().map(|s| s.title).collect();
-        (task.title, steps)
+        let (done, open): (Vec<Task>, Vec<Task>) = db.steps_of(id)?.into_iter().partition(|s| s.done_at.is_some());
+        let titles = |v: Vec<Task>| v.into_iter().map(|s| s.title).collect::<Vec<_>>();
+        if redo {
+            (task.title, titles(done), titles(open))
+        } else {
+            let mut all = titles(done);
+            all.extend(titles(open));
+            (task.title, all, Vec::new())
+        }
     };
     let login = state.settings.lock().unwrap().ai_claude_login;
-    ai::breakdown(&title, &note, &existing, login).await
+    ai::breakdown(&title, &note, &existing, &rejected, login).await
+}
+
+/// Deletes a task's steps (only the unfinished ones with `only_open`) and
+/// returns them so the app can offer an undo.
+#[tauri::command]
+pub fn clear_steps(app: AppHandle, state: State<AppState>, id: i64, only_open: bool) -> R<Vec<Task>> {
+    let db = state.db.lock().unwrap();
+    let removed = db.clear_steps(id, only_open)?;
+    sync_template(&db, id)?;
+    drop(db);
+    changed(&app);
+    Ok(removed)
 }
 
 // -- thoughts --------------------------------------------------------------

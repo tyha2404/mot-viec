@@ -712,6 +712,10 @@ input[type="number"].field::-webkit-outer-spin-button {
   background: var(--calm);
 }
 
+.progress .link {
+  margin-left: 12px;
+}
+
 .progress span {
   margin-left: 10px;
   font-size: var(--t-small);
@@ -1751,6 +1755,13 @@ button.digits:focus-visible {
 
 .btn[aria-pressed="true"] svg {
   color: var(--sun-strong);
+}
+
+.steps-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -4px 0 10px;
 }
 
 .detail-foot {
