@@ -1,9 +1,10 @@
 //! Site and app blocking during focus sessions.
 //!
 //! Sites: a root-owned helper (`resources/mot-viec-hosts`) rewrites a marked
-//! block in /etc/hosts. Installing it once asks for the admin password and
-//! adds a sudoers rule that lets only this user run only that helper, so
-//! sessions start and stop without a password prompt.
+//! block in /etc/hosts. Installing it once asks for the admin password (the
+//! macOS dialog, or polkit's `pkexec` on Linux) and adds a sudoers rule that
+//! lets only this user run only that helper, so sessions start and stop
+//! without a password prompt.
 //!
 //! Apps: blocked apps are hidden while a focus session runs (see `apps`).
 
@@ -12,6 +13,11 @@ use std::process::Command;
 pub const HELPER: &str = "/usr/local/libexec/mot-viec-hosts";
 pub const SUDOERS: &str = "/etc/sudoers.d/mot-viec";
 const SCRIPT: &str = include_str!("../resources/mot-viec-hosts");
+/// Group that owns the installed files: macOS has no `root` group.
+#[cfg(target_os = "macos")]
+const ROOT_GROUP: &str = "wheel";
+#[cfg(not(target_os = "macos"))]
+const ROOT_GROUP: &str = "root";
 
 fn sudo() -> Command {
     let mut c = Command::new("/usr/bin/sudo");
@@ -69,6 +75,7 @@ fn current_user() -> Result<String, String> {
 }
 
 /// Runs a shell command as root through the macOS admin password dialog.
+#[cfg(target_os = "macos")]
 fn run_as_admin(shell: &str, prompt: &str) -> Result<(), String> {
     let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
     let script = format!(
@@ -88,6 +95,24 @@ fn run_as_admin(shell: &str, prompt: &str) -> Result<(), String> {
         Err("Đã huỷ, chưa thay đổi gì.".into())
     } else {
         Err(format!("Không cài được: {}", err.trim()))
+    }
+}
+
+/// Runs a shell command as root through polkit's password dialog.
+#[cfg(not(target_os = "macos"))]
+fn run_as_admin(shell: &str, _prompt: &str) -> Result<(), String> {
+    let out = match Command::new("pkexec").args(["/bin/sh", "-c", shell]).output() {
+        Ok(o) => o,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Err("Cần pkexec để cài: sudo apt install pkexec".into());
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    match out.status.code() {
+        Some(0) => Ok(()),
+        // 126: the dialog was dismissed; 127: not authorised.
+        Some(126) | Some(127) => Err("Đã huỷ, chưa thay đổi gì.".into()),
+        _ => Err(format!("Không cài được: {}", String::from_utf8_lossy(&out.stderr).trim())),
     }
 }
 
@@ -111,9 +136,9 @@ pub fn install() -> Result<(), String> {
     let (h, r) = (single_quoted(&helper)?, single_quoted(&rule)?);
     let shell = format!(
         "set -e; /usr/sbin/visudo -cf {r} >/dev/null; \
-         /usr/bin/install -d -o root -g wheel -m 755 /usr/local/libexec; \
-         /usr/bin/install -o root -g wheel -m 755 {h} {HELPER}; \
-         /usr/bin/install -o root -g wheel -m 440 {r} {SUDOERS}"
+         /usr/bin/install -d -o root -g {ROOT_GROUP} -m 755 /usr/local/libexec; \
+         /usr/bin/install -o root -g {ROOT_GROUP} -m 755 {h} {HELPER}; \
+         /usr/bin/install -o root -g {ROOT_GROUP} -m 440 {r} {SUDOERS}"
     );
     let result = run_as_admin(
         &shell,

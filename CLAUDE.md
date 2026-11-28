@@ -14,15 +14,18 @@ npm run tauri build -- --bundles app    # src-tauri/target/release/bundle/macos/
 cd src-tauri && cargo test              # Rust tests (the only test suite)
 cd src-tauri && cargo test roll_day     # a single test, by name substring
 cargo test real_breakdown -- --ignored  # calls the real Claude CLI (spends quota)
+./scripts/release.sh X.Y.Z && git push --follow-tags   # release (see README)
 ```
 
 Mock URL flags (parsed at the top of `src/mock.ts`): `page=now|tasks|thoughts|review|settings`,
-`focus=1`, `over=1`, `break=1`, `empty=1`, `bad=1`, `mini=1`, `noplan=1`, `sel=<id>`.
+`focus=1`, `over=1`, `break=1`, `empty=1`, `bad=1`, `mini=1`, `noplan=1`, `sel=<id>`, `update=1`,
+`linux=1` (renders as on Linux: `isMac` in `src/api.ts`).
 
 ## Architecture
 
-Tauri 2 macOS app: Rust owns all state and logic, React is a thin view. Data lives in SQLite at
-`~/Library/Application Support/app.mot-viec.desktop/mot-viec.db`.
+Tauri 2 app for macOS and Ubuntu: Rust owns all state and logic, React is a thin view. Data lives in
+SQLite (`mot-viec.db`) in the app data dir: `~/Library/Application Support/app.mot-viec.desktop/` or
+`~/.local/share/app.mot-viec.desktop/`.
 
 **Frontend ↔ backend.** All calls go through `src/bridge.ts`: `call()` uses Tauri `invoke` when
 `__TAURI_INTERNALS__` exists, otherwise `mockInvoke` from `src/mock.ts`, an in-memory
@@ -62,3 +65,23 @@ hides listed apps via `NSWorkspace` (objc2).
 
 **AI breakdown (`ai.rs`).** Runs `claude -p` with a JSON schema for `{steps:[{title,minutes}]}`. GUI apps
 launched from Finder lack the shell PATH, so `login_path()` asks the login shell for it once.
+
+**In-app update (`update.rs`, `src/update.ts`).** `tauri-plugin-updater` reads `latest.json` from the
+latest GitHub release of `tyha2404/mot-viec` (endpoint and minisign `pubkey` in `tauri.conf.json`).
+`check_update` keeps the found `Update` in `PendingUpdate`; `install_update` refuses during a focus
+session, emits `update-progress`, installs and calls `app.restart()`. `useUpdate` (one instance in `App`,
+exposed as `useApp().update`) checks at start and every 6 hours; a found version toasts once and shows a
+rail button; Settings has the "Phiên bản" section. The version shown comes from `__APP_VERSION__`
+(`vite.config.ts` reads `tauri.conf.json`). Release pipeline: `scripts/release.sh` bumps all three
+version files and tags; `.github/workflows/release.yml` runs `package-macos.sh`, signs the tarball with
+the `TAURI_SIGNING_PRIVATE_KEY` secret (`scripts/ci/sign-update.sh`) and writes `latest.json`
+(`scripts/ci/latest-json.sh`). The archive name `Mot-Viec_<v>_macos-universal.tar.gz` is shared by those
+scripts and `scripts/install.sh`; change it everywhere at once.
+
+**Linux.** Built as a `.deb` on Ubuntu 22.04. Differences live behind `cfg(target_os)`: `blocker.rs`
+installs through `pkexec` (exit 126/127 = cancelled) with group `root` instead of `wheel`; `apps.rs`
+(hiding apps) is a no-op and Settings hides that option (`isMac`); `prefer_x11()` in `lib.rs` sets
+`GDK_BACKEND=x11` on Wayland so the pill can stay on top and be positioned. Global shortcuts do not work
+under Wayland. `tauri.linux.conf.json` sets `productName` to `mot-viec` because a Debian package
+name must be ASCII (the menu entry keeps "Một Việc" via `linux/mot-viec.desktop`); the asset name
+`mot-viec_<v>_amd64.deb` is shared by `release.yml`, `latest-json.sh` and `install.sh`. Check Linux builds in an `ubuntu:22.04` container with the packages from the README.

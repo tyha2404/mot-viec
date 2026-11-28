@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, errText, nextStep, tree, type FocusStatus, type Task } from "./api";
 import { on } from "./bridge";
 import { Disc, clock } from "./components/Disc";
+import { useOnce } from "./hooks";
 
 const IDLE: FocusStatus = { kind: null, task_id: null, task_title: "", planned_secs: 0, elapsed_secs: 0, paused: false };
 
@@ -17,11 +18,11 @@ export function Pill() {
   useEffect(() => {
     document.documentElement.classList.add("pill-doc");
     const load = () => {
-      api.listTasks().then(setTasks);
-      api.getDay().then((d) => setCurrentId(d.current_task_id));
+      api.listTasks().then(setTasks, (e) => show(errText(e)));
+      api.getDay().then((d) => setCurrentId(d.current_task_id), () => {});
     };
     load();
-    api.focusStatus().then(setFocus);
+    api.focusStatus().then(setFocus, () => {});
     const offs = [
       on<FocusStatus>("focus-status", setFocus),
       on("data-changed", load),
@@ -41,13 +42,16 @@ export function Pill() {
   const over = focus.elapsed_secs > focus.planned_secs;
   const title = step?.title ?? (current && current.steps.length ? "Xong hết các bước" : current?.title ?? focus.task_title) ?? "";
 
-  const run = async (f: () => Promise<unknown>) => {
-    try {
-      await f();
-    } catch (e) {
-      show(errText(e));
-    }
-  };
+  const once = useOnce();
+  // One click at a time: a double click must not finish two steps.
+  const run = (f: () => Promise<unknown>) =>
+    once(async () => {
+      try {
+        await f();
+      } catch (e) {
+        show(errText(e));
+      }
+    });
 
   const done = () =>
     run(async () => {

@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   api,
   errText,
+  isMac,
   type BlockedApp,
   type BlockerStatus,
   type Settings,
 } from "../api";
 import { useApp } from "../App";
+import { LoadError } from "../components/LoadError";
+import { APP_VERSION } from "../update";
 
 function Num({
   label,
@@ -36,6 +39,65 @@ function Num({
   );
 }
 
+function UpdateSection() {
+  const { update: u, focus } = useApp();
+  const focusing = focus.kind === "focus";
+  const status = u.checking
+    ? "Đang kiểm tra bản mới"
+    : u.error
+      ? u.error
+      : u.checkedAt
+        ? "Đang là bản mới nhất."
+        : "App tự kiểm tra bản mới mỗi 6 giờ.";
+
+  return (
+    <section className="set-section">
+      <div className="set-head">
+        <h2>Phiên bản {APP_VERSION}</h2>
+        <p>Cập nhật xong app tự mở lại. Việc và điểm vẫn giữ nguyên.</p>
+      </div>
+      <div className="set-body">
+        {u.installing !== null ? (
+          <div className="stack">
+            <div className="status-line">
+              <i className="new" />
+              Đang cập nhật lên {u.latest}: {Math.round(u.installing * 100)}%
+            </div>
+            <progress className="update-bar" value={u.installing} max={1} />
+          </div>
+        ) : u.latest ? (
+          <div className="stack">
+            <div className="status-line">
+              <i className="new" />
+              Đã có bản {u.latest}.
+            </div>
+            {u.notes && (
+              <ul className="update-notes">
+                {u.notes.split("\n").filter((l) => l.trim()).map((l, i) => (
+                  <li key={i}>{l.replace(/^[-*]\s*/, "")}</li>
+                ))}
+              </ul>
+            )}
+            <button className="btn primary" disabled={focusing} onClick={u.install}>
+              Cập nhật lên {u.latest}
+            </button>
+            {focusing && <p className="small muted">Xong phiên tập trung rồi hãy cập nhật.</p>}
+          </div>
+        ) : (
+          <div className="status-line">
+            <i className={u.checkedAt && !u.error && !u.checking ? "ok" : ""} />
+            {status}
+            <button className="btn" disabled={u.checking} onClick={u.check}>
+              Kiểm tra cập nhật
+            </button>
+          </div>
+        )}
+        {u.installError && <p className="error">{u.installError}</p>}
+      </div>
+    </section>
+  );
+}
+
 export function SettingsPage() {
   const { settings, setSettings, toast, focus } = useApp();
   const [s, setS] = useState<Settings | null>(settings);
@@ -46,21 +108,28 @@ export function SettingsPage() {
   const [claude, setClaude] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
   const saveTimer = useRef<number | undefined>(undefined);
   const savedTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    api.getSettings().then((x) => {
-      setS(x);
-      setSites(x.blocked_sites.join("\n"));
-      setQuick(x.quick_minutes.join(", "));
-    });
-    api.blockerStatus().then(setBlocker);
-    api.runningApps().then(setApps);
-    api.claudeVersion().then(setClaude);
-  }, []);
+    api.getSettings().then(
+      (x) => {
+        setS(x);
+        setSites(x.blocked_sites.join("\n"));
+        setQuick(x.quick_minutes.join(", "));
+        setLoadError(null);
+      },
+      (e) => setLoadError(errText(e)),
+    );
+    // Side information: if it cannot be read, the section just shows less.
+    api.blockerStatus().then(setBlocker, () => setBlocker(null));
+    api.runningApps().then(setApps, () => setApps([]));
+    api.claudeVersion().then(setClaude, () => setClaude(null));
+  }, [tries]);
 
-  if (!s) return null;
+  if (!s) return loadError ? <LoadError text={loadError} retry={() => setTries((n) => n + 1)} /> : null;
 
   const parseList = (text: string, nums: boolean) =>
     nums ? text.split(/[^0-9]+/).filter(Boolean).map(Number) : text.split(/[\s,]+/).filter(Boolean);
@@ -126,7 +195,7 @@ export function SettingsPage() {
             {blocker && !blocker.helper_ready && (
               <div className="status-line">
                 <i />
-                Cần cài bộ chặn một lần, macOS sẽ hỏi mật khẩu.
+                Cần cài bộ chặn một lần, máy sẽ hỏi mật khẩu quản trị.
                 <button className="btn" disabled={busy} onClick={() => install()}>
                   Cài bộ chặn
                 </button>
@@ -143,11 +212,13 @@ export function SettingsPage() {
             />
           </>
         )}
-        <label className="switch">
-          <input type="checkbox" checked={s.block_apps} onChange={(e) => set({ block_apps: e.target.checked })} />
-          Ẩn các app gây xao nhãng khi chúng được mở
-        </label>
-        {s.block_apps && (
+        {isMac && (
+          <label className="switch">
+            <input type="checkbox" checked={s.block_apps} onChange={(e) => set({ block_apps: e.target.checked })} />
+            Ẩn các app gây xao nhãng khi chúng được mở
+          </label>
+        )}
+        {isMac && s.block_apps && (
           <>
             {s.blocked_apps.length > 0 && (
               <div className="app-tags">
@@ -171,7 +242,7 @@ export function SettingsPage() {
               <select
                 className="field"
                 value=""
-                onFocus={() => api.runningApps().then(setApps)}
+                onFocus={() => api.runningApps().then(setApps, () => {})}
                 onChange={(e) => {
                   const a = apps.find((x) => x.bundle_id === e.target.value);
                   if (a) set({ blocked_apps: [...s.blocked_apps, a] });
@@ -223,6 +294,8 @@ export function SettingsPage() {
       </section>
 
       {blockSection}
+
+      <UpdateSection />
 
       <details className="fold set-more">
         <summary>Tuỳ chọn khác</summary>
@@ -291,6 +364,12 @@ export function SettingsPage() {
           </div>
           <div className="set-body">
             <input className="field" value={s.capture_shortcut} onChange={(e) => set({ capture_shortcut: e.target.value })} />
+            {!isMac && (
+              <p className="small muted">
+                Trên Ubuntu, phím này chỉ chạy ở phiên đăng nhập Xorg. Ở phiên Wayland, ghi nhanh từ biểu tượng
+                Một Việc trên thanh trên cùng.
+              </p>
+            )}
           </div>
         </section>
 

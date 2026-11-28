@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AutoText } from "../components/AutoText";
+import { LoadError } from "../components/LoadError";
+import { useLoad, useOnce } from "../hooks";
 import {
   EVERY_DAY,
   WEEKDAYS_SHORT,
@@ -74,19 +76,7 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
     setMins(step.minutes ? String(step.minutes) : "");
   }, [step.title, step.minutes]);
 
-  const save = async () => {
-    const m = minutesOf(mins);
-    if (title.trim() === step.title && m === step.minutes) return;
-    if (!title.trim()) return setTitle(step.title);
-    await api.updateTask(step.id, title, m);
-    onChange();
-  };
-  const toggle = async (done: boolean) => {
-    const p = await api.setDone(step.id, done);
-    if (p > 0) celebrate(p);
-    onChange();
-  };
-  const act = (f: () => Promise<unknown>) => async () => {
+  const attempt = async (f: () => Promise<unknown>) => {
     try {
       await f();
       onChange();
@@ -94,6 +84,20 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
       toast(errText(e));
     }
   };
+  // Buttons run one at a time; saving an edit (on blur) is never held back by them.
+  const once = useOnce();
+  const act = (f: () => Promise<unknown>) => () => once(() => attempt(f));
+  const save = () => {
+    const m = minutesOf(mins);
+    if (title.trim() === step.title && m === step.minutes) return;
+    if (!title.trim()) return setTitle(step.title);
+    attempt(() => api.updateTask(step.id, title, m));
+  };
+  const toggle = (done: boolean) =>
+    once(() => attempt(async () => {
+      const p = await api.setDone(step.id, done);
+      if (p > 0) celebrate(p);
+    }));
 
   return (
     <li className={`step${step.done_at ? " done" : ""}`}>
@@ -160,7 +164,7 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
   const planned = task.plan_date === todayIso();
   const open = !task.done_at;
 
-  const act = async (f: () => Promise<unknown>) => {
+  const attempt = async (f: () => Promise<unknown>) => {
     try {
       await f();
       onChange();
@@ -168,32 +172,39 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
       toast(errText(e));
     }
   };
+  // Buttons run one at a time; saving an edit (on blur) is never held back by them.
+  const once = useOnce();
+  const act = (f: () => Promise<unknown>) => once(() => attempt(f));
   const saveTitle = async () => {
     if (!title.trim()) return setTitle(task.title);
-    if (title.trim() !== task.title) act(() => api.updateTask(task.id, title, task.minutes));
+    if (title.trim() !== task.title) attempt(() => api.updateTask(task.id, title, task.minutes));
   };
   const addStep = async () => {
-    if (!newStep.trim()) return;
-    await act(() => api.addTask(newStep, task.id, null));
-    setNewStep("");
+    const t = newStep;
+    if (!t.trim()) return;
+    setNewStep(""); // clear first so a second Enter has nothing to add
+    try {
+      await api.addTask(t, task.id, null);
+      onChange();
+    } catch (e) {
+      setNewStep(t);
+      toast(errText(e));
+    }
   };
-  const doNow = async () => {
-    await api.setCurrentTask(task.id);
-    go("now");
-  };
+  const doNow = () =>
+    act(async () => {
+      await api.setCurrentTask(task.id);
+      go("now");
+    });
   const setRepeat = (mask: number) => {
     if (!(mask & EVERY_DAY)) return toast("Chọn ít nhất một ngày trong tuần.");
     act(() => api.setRepeat(task.id, mask));
   };
-  const remove = async () => {
-    try {
+  const remove = () =>
+    act(async () => {
       await api.deleteTask(task.id);
       setSelected(null);
-      onChange();
-    } catch (e) {
-      toast(errText(e));
-    }
-  };
+    });
 
   const total = task.steps.filter((s) => !s.done_at).reduce((n, s) => n + (s.minutes ?? 0), 0);
   const splitting = ai.busy === task.id;
@@ -371,15 +382,17 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
   const done = t.steps.filter((s) => s.done_at).length;
   const template = t.repeat !== null;
   const planned = t.plan_date === todayIso();
+  const once = useOnce();
 
-  const act = async (f: () => Promise<unknown>) => {
-    try {
-      await f();
-      onChange();
-    } catch (e) {
-      toast(errText(e));
-    }
-  };
+  const act = (f: () => Promise<unknown>) =>
+    once(async () => {
+      try {
+        await f();
+        onChange();
+      } catch (e) {
+        toast(errText(e));
+      }
+    });
 
   return (
     <li className={`task-row${t.done_at ? " done" : ""}`} aria-current={selected ? "true" : undefined}>
@@ -448,15 +461,12 @@ function Fold({ title, count, children }: { title: string; count: number; childr
 
 export function TasksPage() {
   const { version, bump, selected, setSelected, day, toast } = useApp();
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const { data: tasks, error: loadError } = useLoad(() => api.listTasks(), [version]);
   const [title, setTitle] = useState("");
-
-  useEffect(() => {
-    api.listTasks().then(setTasks);
-  }, [version]);
+  const once = useOnce();
 
   const d0 = todayIso();
-  const trees = tree(tasks);
+  const trees = tree(tasks ?? []);
   const templates = trees.filter((t) => t.repeat !== null);
   const work = trees.filter((t) => t.repeat === null);
   const todayAll = work.filter((t) => t.plan_date === d0);
@@ -474,21 +484,39 @@ export function TasksPage() {
     : null;
 
   const add = async () => {
-    if (!title.trim()) return;
+    const text = title;
+    if (!text.trim()) return;
+    setTitle(""); // clear first so a second Enter has nothing to add
     try {
-      const t = await api.addTask(title, null, null, true);
-      setTitle("");
+      const t = await api.addTask(text, null, null, true);
       setSelected(t.id);
       bump();
     } catch (e) {
+      setTitle(text);
       toast(errText(e));
     }
   };
-  const pullLeftovers = async () => {
-    const n = await api.planLeftovers();
-    toast(`Đã đưa ${n} việc vào hôm nay.`);
-    bump();
-  };
+  const pullLeftovers = () =>
+    once(async () => {
+      try {
+        const n = await api.planLeftovers();
+        toast(`Đã đưa ${n} việc vào hôm nay.`);
+        bump();
+      } catch (e) {
+        toast(errText(e));
+      }
+    });
+
+  if (!tasks) {
+    return (
+      <>
+        <div className="page-head">
+          <h1>Việc</h1>
+        </div>
+        {loadError && <LoadError text={loadError} retry={bump} />}
+      </>
+    );
+  }
 
   const item = (t: TaskTree) => (
     <TaskItem

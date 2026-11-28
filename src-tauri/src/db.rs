@@ -13,8 +13,21 @@ use serde::{Deserialize, Serialize};
 
 pub type Result<T> = std::result::Result<T, String>;
 
+/// SQLite errors mean nothing to the user: log the real one, show a sentence
+/// that says what to do.
 fn err(e: rusqlite::Error) -> String {
-    format!("Lỗi cơ sở dữ liệu: {e}")
+    use rusqlite::ErrorCode::*;
+    eprintln!("db: {e}");
+    match e.sqlite_error_code() {
+        Some(DatabaseBusy | DatabaseLocked) => "Dữ liệu đang bận. Thử lại sau giây lát.",
+        Some(DiskFull) => "Ổ đĩa đã đầy nên chưa lưu được. Dọn bớt chỗ rồi thử lại.",
+        Some(ReadOnly | PermissionDenied | CannotOpen) => {
+            "Không ghi được vào thư mục dữ liệu của app. Kiểm tra quyền truy cập rồi mở lại app."
+        }
+        Some(DatabaseCorrupt | NotADatabase) => "Tệp dữ liệu bị hỏng. Hãy mở lại app; nếu vẫn lỗi, báo cho người phát triển.",
+        _ => "Chưa đọc/ghi được dữ liệu. Thử lại nhé; nếu vẫn lỗi, hãy mở lại app.",
+    }
+    .into()
 }
 
 pub fn now() -> String {

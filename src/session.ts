@@ -1,16 +1,14 @@
 // The current task, its next step and the session actions, shared by the
 // Now page and the immersive focus screen.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, errText, nextStep, todayIso, tree, type Task, type TaskTree } from "./api";
 import { useApp } from "./App";
+import { useLoad, useOnce } from "./hooks";
 
 export function useSession() {
   const { version, day, focus, settings, toast, celebrate, bump, setFocus, setLastSession } = useApp();
-  const [tasks, setTasks] = useState<Task[] | null>(null);
-
-  useEffect(() => {
-    api.listTasks().then(setTasks);
-  }, [version]);
+  const { data: tasks, error: loadError } = useLoad(() => api.listTasks(), [version]);
+  const once = useOnce();
 
   const trees: TaskTree[] = tasks ? tree(tasks) : [];
   // Repeating tasks are templates; their day's copies are what you work on.
@@ -23,13 +21,15 @@ export function useSession() {
   const doneSteps = current ? current.steps.filter((s) => s.done_at).length : 0;
   const breakMin = settings?.break_minutes ?? 5;
 
-  const run = async (f: () => Promise<unknown>) => {
-    try {
-      await f();
-    } catch (e) {
-      toast(errText(e));
-    }
-  };
+  // One action at a time: a double click must not finish two steps or start twice.
+  const run = (f: () => Promise<unknown>) =>
+    once(async () => {
+      try {
+        await f();
+      } catch (e) {
+        toast(errText(e));
+      }
+    });
 
   const start = (minutes: number) =>
     run(async () => {
@@ -37,20 +37,20 @@ export function useSession() {
       setFocus(await api.focusStart(step?.id ?? current?.id ?? null, minutes));
     });
 
-  const stop = (thenBreak = false) =>
-    run(async () => {
-      const r = await api.focusStop();
-      if (r.kind === "focus") {
-        if (r.minutes > 0) toast(`Bạn vừa tập trung ${r.minutes} phút, +${r.points} điểm.`, true);
-        celebrate(r.points);
-        setLastSession(r.minutes);
-      }
-      if (thenBreak) {
-        setLastSession(null);
-        setFocus(await api.breakStart(breakMin, step?.title ?? current?.title ?? ""));
-      }
-      bump();
-    });
+  const stopNow = async (thenBreak = false) => {
+    const r = await api.focusStop();
+    if (r.kind === "focus") {
+      if (r.minutes > 0) toast(`Bạn vừa tập trung ${r.minutes} phút, +${r.points} điểm.`, true);
+      celebrate(r.points);
+      setLastSession(r.minutes);
+    }
+    if (thenBreak) {
+      setLastSession(null);
+      setFocus(await api.breakStart(breakMin, step?.title ?? current?.title ?? ""));
+    }
+    bump();
+  };
+  const stop = (thenBreak = false) => run(() => stopNow(thenBreak));
 
   const finishStep = (s: Task) =>
     run(async () => {
@@ -63,7 +63,7 @@ export function useSession() {
   const finishTask = (t: TaskTree) =>
     run(async () => {
       const p = await api.setDone(t.id, true);
-      if (focus.kind === "focus") await stop();
+      if (focus.kind === "focus") await stopNow();
       celebrate(p, true);
       const next = planned.find((x) => x.id !== t.id) ?? null;
       await api.setCurrentTask(next?.id ?? null);
@@ -91,6 +91,7 @@ export function useSession() {
 
   return {
     loaded: tasks !== null,
+    loadError,
     open,
     planned,
     unplanned,
@@ -116,12 +117,18 @@ export function useSession() {
 export function useBreakdown() {
   const { toast, bump } = useApp();
   const [busy, setBusy] = useState<number | null>(null);
+  const once = useOnce();
 
-  const restore = (taskId: number, added: Task[], removed: Task[]) => async () => {
-    for (const s of added) await api.deleteTask(s.id);
-    if (removed.length) await api.addSteps(taskId, removed.map(({ title, minutes }) => ({ title, minutes })));
-    bump();
-  };
+  const restore = (taskId: number, added: Task[], removed: Task[]) => () =>
+    once(async () => {
+      try {
+        for (const s of added) await api.deleteTask(s.id);
+        if (removed.length) await api.addSteps(taskId, removed.map(({ title, minutes }) => ({ title, minutes })));
+      } catch (e) {
+        toast(errText(e));
+      }
+      bump();
+    });
 
   const split = async (taskId: number, redo = false) => {
     setBusy(taskId);
@@ -142,15 +149,16 @@ export function useBreakdown() {
     }
   };
 
-  const clearAll = async (taskId: number) => {
-    try {
-      const removed = await api.clearSteps(taskId, false);
-      bump();
-      toast(`Đã xoá ${removed.length} bước.`, false, { label: "Hoàn tác", run: restore(taskId, [], removed) });
-    } catch (e) {
-      toast(errText(e));
-    }
-  };
+  const clearAll = (taskId: number) =>
+    once(async () => {
+      try {
+        const removed = await api.clearSteps(taskId, false);
+        bump();
+        toast(`Đã xoá ${removed.length} bước.`, false, { label: "Hoàn tác", run: restore(taskId, [], removed) });
+      } catch (e) {
+        toast(errText(e));
+      }
+    });
 
   return { busy, split, clearAll };
 }

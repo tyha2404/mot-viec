@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, type TaskTree } from "../api";
+import { api, errText, type TaskTree } from "../api";
 import { useApp } from "../App";
 import { Disc, clock } from "../components/Disc";
+import { LoadError } from "../components/LoadError";
 import { typing, useBreakdown, useSession } from "../session";
 
 const MINUTES_KEY = "mv-last-minutes";
@@ -50,9 +51,13 @@ function TopBar() {
   const { day, bump, toast, go } = useApp();
   if (!day) return <div className="now-top" />;
   const toggle = async (on: boolean) => {
-    await api.setBadDay(on);
-    bump();
-    if (on) toast("Hôm nay chỉ cần một phiên 10 phút. Vậy là đủ.");
+    try {
+      await api.setBadDay(on);
+      bump();
+      if (on) toast("Hôm nay chỉ cần một phiên 10 phút. Vậy là đủ.");
+    } catch (e) {
+      toast(errText(e));
+    }
   };
   return (
     <header className="now-top">
@@ -184,7 +189,7 @@ function PickList({ tasks, onPick }: { tasks: TaskTree[]; onPick: (id: number) =
 }
 
 export function NowPage() {
-  const { focus, day, lastSession, setLastSession, setImmersed, settings } = useApp();
+  const { focus, day, lastSession, setLastSession, setImmersed, settings, bump } = useApp();
   const s = useSession();
   const ai = useBreakdown();
   const [minutes, setMinutes] = useState<number | null>(lastMinutes);
@@ -206,7 +211,7 @@ export function NowPage() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (!s.loaded || !day) return null;
+  if (!s.loaded || !day) return s.loadError ? <LoadError text={s.loadError} retry={bump} /> : null;
 
   const options = settings?.quick_minutes ?? [10, 15, 25, 45];
   const setChosen = (m: number) => {

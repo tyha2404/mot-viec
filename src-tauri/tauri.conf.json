@@ -58,5 +58,13 @@
     "macOS": {
       "minimumSystemVersion": "11.0"
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU2OERCRjNBN0Y0NzJEQzcKUldUSExVZC9PcitONXJnRDNpUmpoZitCVmxmWmkvd29KK2N5UmxPbkhPcFhnYlludGV0R0pnTTAK",
+      "endpoints": [
+        "https://github.com/tyha2404/mot-viec/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

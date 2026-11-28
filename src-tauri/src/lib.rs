@@ -6,6 +6,7 @@ mod db;
 mod focus;
 mod settings;
 mod state;
+mod update;
 mod windows;
 
 use std::time::Duration;
@@ -90,10 +91,24 @@ fn toggle_pause(app: &AppHandle) {
     let _ = app.emit("focus-status", st);
 }
 
+/// On a Wayland desktop (Ubuntu's default), run through XWayland: Wayland
+/// lets no app keep a window on top or place it, and the floating pill needs
+/// both. Setting GDK_BACKEND yourself overrides this.
+#[cfg(target_os = "linux")]
+fn prefer_x11() {
+    if std::env::var_os("WAYLAND_DISPLAY").is_some() && std::env::var_os("GDK_BACKEND").is_none() {
+        // SAFETY: called first thing in `run`, before any other thread exists.
+        unsafe { std::env::set_var("GDK_BACKEND", "x11") };
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    prefer_x11();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -112,6 +127,7 @@ pub fn run() {
             let state = AppState::new(db);
             let shortcut = state.settings.lock().unwrap().capture_shortcut.clone();
             app.manage(state);
+            app.manage(update::PendingUpdate::default());
 
             // A crash mid-session can leave sites blocked; clear that.
             tauri::async_runtime::spawn_blocking(|| {
@@ -191,6 +207,8 @@ pub fn run() {
             commands::claude_version,
             commands::open_main,
             commands::pill_mode,
+            update::check_update,
+            update::install_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

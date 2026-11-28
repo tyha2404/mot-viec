@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, type Day, type FocusStatus, type Settings } from "./api";
+import { api, errText, type Day, type FocusStatus, type Settings } from "./api";
 import { on } from "./bridge";
 import { DiscMark, clock } from "./components/Disc";
 import { Immersive } from "./components/Immersive";
@@ -8,6 +8,7 @@ import { TasksPage } from "./pages/Tasks";
 import { ThoughtsPage } from "./pages/Thoughts";
 import { ReviewPage } from "./pages/Review";
 import { SettingsPage } from "./pages/Settings";
+import { useUpdate, type Update } from "./update";
 
 export type Page = "now" | "tasks" | "thoughts" | "review" | "settings";
 
@@ -76,6 +77,7 @@ type Ctx = {
   /** Minutes of the focus session that just ended, for the "take a break?" note. */
   lastSession: number | null;
   setLastSession: (m: number | null) => void;
+  update: Update;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -157,6 +159,8 @@ export function App() {
   const [immersed, setImmersed] = useState(!q.has("mini"));
   const [lastSession, setLastSession] = useState<number | null>(null);
   const toastId = useRef(0);
+  const update = useUpdate();
+  const toldUpdate = useRef<string | null>(null);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -178,8 +182,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    api.focusStatus().then(setFocus);
-    api.getSettings().then(setSettings);
+    api.focusStatus().then(setFocus, (e) => toast(errText(e)));
+    api.getSettings().then(setSettings, (e) => toast(errText(e)));
     const offs = [
       on<FocusStatus>("focus-status", setFocus),
       on<string>("notice", (m) => toast(m)),
@@ -202,10 +206,26 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
+  // Say once per version that a newer release is out; the rail keeps a
+  // button to it until the app is updated.
+  const { latest, install } = update;
   useEffect(() => {
-    api.getDay().then(setDay);
-    api.listThoughts().then((t) => setThoughtCount(t.length));
-    api.review().then((r) => setPoints(r.points_total));
+    if (!latest || toldUpdate.current === latest) return;
+    toldUpdate.current = latest;
+    toast(`Đã có Một Việc ${latest}.`, false, {
+      label: "Cập nhật",
+      run: () => {
+        setPage("settings");
+        install();
+      },
+    });
+  }, [latest, install, toast]);
+
+  useEffect(() => {
+    api.getDay().then(setDay, (e) => toast(errText(e)));
+    // Rail badges only: the pages report their own load errors.
+    api.listThoughts().then((t) => setThoughtCount(t.length), () => {});
+    api.review().then((r) => setPoints(r.points_total), () => {});
   }, [version, kind]);
 
   const ctx: Ctx = {
@@ -226,6 +246,7 @@ export function App() {
     setImmersed,
     lastSession,
     setLastSession,
+    update,
   };
 
   const over = focus.elapsed_secs > focus.planned_secs;
@@ -259,6 +280,12 @@ export function App() {
                 {over ? `+${clock(focus.elapsed_secs - focus.planned_secs)}` : clock(focus.planned_secs - focus.elapsed_secs)}
               </b>
               <span className="small">{focus.kind === "break" ? "Mở màn nghỉ" : "Xem phiên"}</span>
+            </button>
+          )}
+          {update.latest && (
+            <button className="rail-update" onClick={() => setPage("settings")}>
+              Có bản {update.latest}
+              <span>{update.installing !== null ? "Đang cập nhật" : "Xem và cập nhật"}</span>
             </button>
           )}
           {day && (

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Categories={{categories}}
+Comment=Tập trung vào một việc tại một thời điểm
+Exec={{exec}}
+StartupWMClass={{exec}}
+Icon={{icon}}
+Name=Một Việc
+Terminal=false
+Type=Application

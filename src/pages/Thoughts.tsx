@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
-import { api, prettyShortcut, type Thought } from "../api";
+import { useState } from "react";
+import { api, errText, prettyShortcut, type Thought } from "../api";
 import { useApp } from "../App";
+import { LoadError } from "../components/LoadError";
+import { useLoad, useOnce } from "../hooks";
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -11,28 +13,39 @@ function when(iso: string): string {
 
 export function ThoughtsPage() {
   const { version, bump, toast, go, settings } = useApp();
-  const [items, setItems] = useState<Thought[]>([]);
+  const { data, error: loadError } = useLoad(() => api.listThoughts(), [version]);
+  const items = data ?? [];
   const [text, setText] = useState("");
-
-  useEffect(() => {
-    api.listThoughts().then(setItems);
-  }, [version]);
+  const once = useOnce();
 
   const add = async () => {
-    if (!text.trim()) return;
-    await api.addThought(text);
-    setText("");
-    bump();
+    const t = text;
+    if (!t.trim()) return;
+    setText(""); // clear first so a second Enter has nothing to save
+    try {
+      await api.addThought(t);
+      bump();
+    } catch (e) {
+      setText(t);
+      toast(errText(e));
+    }
   };
-  const toTask = async (t: Thought) => {
-    const task = await api.thoughtToTask(t.id);
-    bump();
-    toast(`Đã chuyển thành việc: ${task.title}`);
-  };
-  const drop = async (t: Thought) => {
-    await api.deleteThought(t.id);
-    bump();
-  };
+  // One at a time: a double click must not turn one thought into two tasks.
+  const act = (f: () => Promise<unknown>) =>
+    once(async () => {
+      try {
+        await f();
+        bump();
+      } catch (e) {
+        toast(errText(e));
+      }
+    });
+  const toTask = (t: Thought) =>
+    act(async () => {
+      const task = await api.thoughtToTask(t.id);
+      toast(`Đã chuyển thành việc: ${task.title}`);
+    });
+  const drop = (t: Thought) => act(() => api.deleteThought(t.id));
 
   return (
     <div className="thoughts">
@@ -56,7 +69,9 @@ export function ThoughtsPage() {
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && add()}
       />
-      {items.length === 0 ? (
+      {!data ? (
+        loadError && <LoadError text={loadError} retry={bump} />
+      ) : items.length === 0 ? (
         <p className="muted" style={{ marginTop: 30 }}>
           Trống trơn. Đầu óc nhẹ nhõm.
         </p>

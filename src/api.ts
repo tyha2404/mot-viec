@@ -80,6 +80,9 @@ export type Settings = {
 
 export type BlockerStatus = { helper_ready: boolean; sites_blocked: boolean };
 
+export type UpdateInfo = { version: string; current_version: string; notes: string | null };
+export type UpdateProgress = { downloaded: number; total: number | null };
+
 export const api = {
   listTasks: () => call<Task[]>("list_tasks"),
   addTask: (title: string, parentId: number | null = null, minutes: number | null = null, today = false) =>
@@ -122,6 +125,9 @@ export const api = {
   claudeVersion: () => call<string | null>("claude_version"),
   openMain: () => call<void>("open_main"),
   pillMode: () => call<void>("pill_mode"),
+  checkUpdate: () => call<UpdateInfo | null>("check_update"),
+  /** Downloads, installs and restarts the app; emits `update-progress`. */
+  installUpdate: () => call<void>("install_update"),
 };
 
 /** Top-level tasks with their steps, in order. */
@@ -154,18 +160,29 @@ export function nextStep(t: TaskTree): Task | null {
   return t.steps.find((s) => !s.done_at) ?? null;
 }
 
-/** "Alt+Shift+Space" → "⌥ ⇧ Space" on macOS-style keycaps. */
+/** Hiding other apps and the ⌥⇧ keycaps are macOS only. `?linux=1` previews Linux in the mock. */
+export const isMac = /Mac/.test(navigator.userAgent) && !new URLSearchParams(location.search).has("linux");
+
+/** "Alt+Shift+Space" → "⌥ ⇧ Space" on macOS, "Alt + Shift + Space" on Linux. */
 export function prettyShortcut(s: string): string {
-  const map: Record<string, string> = {
+  const mac: Record<string, string> = {
     alt: "⌥", option: "⌥", shift: "⇧", cmd: "⌘", command: "⌘", super: "⌘",
     cmdorctrl: "⌘", commandorcontrol: "⌘", ctrl: "⌃", control: "⌃",
   };
+  const linux: Record<string, string> = {
+    cmd: "Super", command: "Super", super: "Super", cmdorctrl: "Ctrl", commandorcontrol: "Ctrl", control: "Ctrl",
+  };
+  const map = isMac ? mac : linux;
   return s
     .split("+")
     .map((k) => map[k.trim().toLowerCase()] ?? k.trim())
-    .join(" ");
+    .join(isMac ? " " : " + ");
 }
 
+/** Backend errors arrive as ready-to-show Vietnamese strings. Anything else is
+ *  a bug or an IPC failure: log it and show a plain sentence instead. */
 export function errText(e: unknown): string {
-  return typeof e === "string" ? e : e instanceof Error ? e.message : String(e);
+  if (typeof e === "string" && e.trim()) return e;
+  console.error(e);
+  return "Có trục trặc ngoài ý muốn. Thử lại nhé; nếu vẫn lỗi, hãy mở lại app.";
 }

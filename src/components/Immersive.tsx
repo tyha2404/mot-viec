@@ -2,7 +2,7 @@
 // front of you. Controls fade out after a few still seconds and come back on
 // any mouse move or key press.
 import { useEffect, useRef, useState } from "react";
-import { api, prettyShortcut } from "../api";
+import { api, errText, prettyShortcut } from "../api";
 import { useApp } from "../App";
 import { typing, useSession } from "../session";
 import { Disc, clock } from "./Disc";
@@ -23,11 +23,17 @@ function Jot() {
   const { toast, bump, settings } = useApp();
   const [text, setText] = useState("");
   const save = async () => {
-    if (!text.trim()) return;
-    await api.addThought(text);
-    setText("");
-    bump();
-    toast("Đã cất vào Ý nghĩ. Quay lại việc thôi.");
+    const t = text;
+    if (!t.trim()) return;
+    setText(""); // clear first so a second Enter has nothing to save
+    try {
+      await api.addThought(t);
+      bump();
+      toast("Đã cất vào Ý nghĩ. Quay lại việc thôi.");
+    } catch (e) {
+      setText(t);
+      toast(errText(e));
+    }
   };
   return (
     <div className="im-jot">

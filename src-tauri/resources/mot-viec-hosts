@@ -43,5 +43,7 @@ fi
 
 # Write in place so the file keeps its owner and mode.
 cat "$tmp" > "$HOSTS"
+# Flush the DNS cache: macOS, then systemd-resolved on Linux.
 dscacheutil -flushcache 2>/dev/null || true
 killall -HUP mDNSResponder 2>/dev/null || true
+resolvectl flush-caches 2>/dev/null || true

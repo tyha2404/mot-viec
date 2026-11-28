@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
 import { api, type Review } from "../api";
 import { useApp } from "../App";
+import { LoadError } from "../components/LoadError";
+import { useLoad } from "../hooks";
 
 const SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
@@ -18,14 +19,10 @@ function headline(r: Review): string {
 }
 
 export function ReviewPage() {
-  const { version, go } = useApp();
-  const [r, setR] = useState<Review | null>(null);
+  const { version, go, bump } = useApp();
+  const { data: r, error } = useLoad(() => api.review(), [version]);
 
-  useEffect(() => {
-    api.review().then(setR);
-  }, [version]);
-
-  if (!r) return null;
+  if (!r) return error ? <LoadError text={error} retry={bump} /> : null;
   const max = Math.max(30, ...r.week.map((d) => d.minutes));
   const weekTotal = r.week.reduce((n, d) => n + d.minutes, 0);
 

@@ -3,7 +3,8 @@
 
 use crate::settings::BlockedApp;
 
-pub const OWN_BUNDLE_ID: &str = "app.mot-viec.desktop";
+#[cfg(target_os = "macos")]
+const OWN_BUNDLE_ID: &str = "app.mot-viec.desktop";
 
 #[cfg(target_os = "macos")]
 mod imp {

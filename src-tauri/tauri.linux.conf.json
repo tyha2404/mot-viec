@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "mot-viec",
+  "bundle": {
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/mot-viec.desktop"
+      }
+    }
+  }
+}
