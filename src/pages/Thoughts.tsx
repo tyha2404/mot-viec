@@ -41,11 +41,11 @@ export function ThoughtsPage() {
         <p>{items.length ? `${items.length} ý đang chờ` : ""}</p>
       </div>
       <p className="thoughts-intro">
-        Chỗ cất những ý nảy ra giữa lúc làm việc, để đầu óc không phải giữ chúng. Xem lại khi nghỉ hoặc cuối ngày.
+        Ý nảy ra giữa lúc làm thì cất ở đây, lúc nghỉ hãy xem lại.
         {settings && (
           <>
             {" "}
-            Ở bất kỳ app nào, bấm <kbd>{prettyShortcut(settings.capture_shortcut)}</kbd> để ghi nhanh.
+            Đang ở app khác thì bấm <kbd>{prettyShortcut(settings.capture_shortcut)}</kbd>.
           </>
         )}
       </p>

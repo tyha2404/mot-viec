@@ -32,26 +32,14 @@ export function ReviewPage() {
   return (
     <>
       <h1 className="review-hero">{headline(r)}</h1>
-      <p className="muted">Ở đây chỉ có những gì bạn đã làm được. Việc còn lại để mai tính.</p>
-
-      <div className="stats">
-        <div className="stat">
-          <b>{r.sessions}</b>
-          <span>phiên từ 5 phút</span>
-        </div>
-        <div className="stat">
-          <b>+{r.points_today}</b>
-          <span>điểm hôm nay</span>
-        </div>
-        <div className="stat">
-          <b>{r.streak}</b>
-          <span>ngày liên tiếp</span>
-        </div>
-        <div className="stat">
-          <b>{r.points_total}</b>
-          <span>điểm tích luỹ</span>
-        </div>
-      </div>
+      <p className="review-sub">
+        {r.points_today > 0 && (
+          <span className="facts">
+            {r.sessions > 0 && `${r.sessions} phiên từ 5 phút, `}+{r.points_today} điểm hôm nay.{" "}
+          </span>
+        )}
+        Ở đây chỉ có những gì bạn đã làm được. Việc còn lại để mai tính.
+      </p>
 
       <div className="review-grid">
         <div className="wins-wrap">

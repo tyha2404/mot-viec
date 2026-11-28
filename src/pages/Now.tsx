@@ -21,11 +21,6 @@ function rememberMinutes(n: number) {
   }
 }
 
-const Sparkle = () => (
-  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-    <path d="M10 1.5l1.7 5 5 1.8-5 1.7-1.7 5-1.8-5-5-1.7 5-1.8zM16 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
-  </svg>
-);
 
 const Thinking = () => (
   <span className="thinking" aria-hidden="true">
@@ -346,7 +341,6 @@ export function NowPage() {
                     </>
                   ) : (
                     <>
-                      <Sparkle />
                       Chia nhỏ bằng AI
                     </>
                   )}

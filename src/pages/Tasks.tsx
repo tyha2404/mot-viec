@@ -36,11 +36,6 @@ const Sun = () => (
     <path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1" />
   </svg>
 );
-const Sparkle = () => (
-  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-    <path d="M10 1.5l1.7 5 5 1.8-5 1.7-1.7 5-1.8-5-5-1.7 5-1.8zM16 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
-  </svg>
-);
 const Repeat = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <path d="M2.5 7.5V7a3 3 0 0 1 3-3h7.5M11 1.8L13.2 4 11 6.2M13.5 8.5V9a3 3 0 0 1-3 3H3M5 14.2L2.8 12 5 9.8" />
@@ -265,7 +260,6 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
                 </>
               ) : (
                 <>
-                  <Sparkle />
                   {task.steps.length ? "Chia thêm bằng AI" : "Chia nhỏ bằng AI"}
                 </>
               )}
