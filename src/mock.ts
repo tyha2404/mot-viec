@@ -339,6 +339,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       return;
     case "open_main":
     case "pill_mode":
+    case "hide_pills":
       return;
     case "claude_version":
       return "2.1.332 (Claude Code)";
@@ -346,7 +347,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       await wait(500);
       if (q.get("update") === "manual") throw "Không kiểm tra được bản mới (no platform found).";
       return q.has("update")
-        ? { version: "0.2.0", current_version: __APP_VERSION__, notes: "Khung nổi nhớ vị trí theo từng màn hình.\nSửa lỗi đồng hồ menu bar." }
+        ? { version: "0.2.0", current_version: __APP_VERSION__, notes: "Khung nổi có nút ẩn.\nSửa lỗi đồng hồ menu bar." }
         : null;
     case "github_latest":
       return q.get("update") === "manual" ? "0.2.0" : null;

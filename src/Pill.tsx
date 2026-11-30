@@ -1,6 +1,6 @@
 // The floating pill shown while you focus in other apps: time left, the
-// step you are on, and three buttons. Drag it anywhere; it never steals
-// keyboard focus.
+// step you are on, three buttons and a close. Each session it starts in the
+// top-right corner; drag it anywhere. It never steals keyboard focus.
 import { useEffect, useState } from "react";
 import { api, errText, nextStep, tree, type FocusStatus, type Task } from "./api";
 import { on } from "./bridge";
@@ -24,7 +24,7 @@ export function Pill() {
     // A see-through window exactly the pill's size.
     document.documentElement.classList.add("bg-transparent", "overflow-hidden");
     document.body.classList.add("bg-transparent", "overflow-hidden");
-    document.getElementById("root")?.classList.add("w-[292px]", "h-16");
+    document.getElementById("root")?.classList.add("w-[316px]", "h-16");
     const load = () => {
       api.listTasks().then(setTasks, (e) => show(errText(e)));
       api.getDay().then((d) => setCurrentId(d.current_task_id), () => {});
@@ -137,6 +137,16 @@ export function Pill() {
         <button className={actionBtn} onClick={() => run(api.openMain)} title="Mở Một Việc" aria-label="Mở Một Việc">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5" />
+          </svg>
+        </button>
+        <button
+          className={cn(actionBtn, "size-5 self-center bg-transparent text-muted [&_svg]:size-2.5")}
+          onClick={() => run(api.hidePills)}
+          title="Ẩn khung nổi. Hiện lại từ biểu tượng trên thanh menu."
+          aria-label="Ẩn khung nổi"
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 4l8 8M12 4l-8 8" />
           </svg>
         </button>
       </span>

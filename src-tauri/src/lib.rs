@@ -68,7 +68,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 if windows::pills_visible(app) {
                     windows::hide_pills(app);
                 } else if app.state::<AppState>().focus.lock().unwrap().is_some() {
-                    windows::show_pills(app);
+                    windows::show_pills(app, false);
                 } else {
                     focus::notify(app, "Chưa có phiên nào", "Khung nổi hiện khi bạn bắt đầu tập trung.");
                 }
@@ -165,9 +165,6 @@ pub fn run() {
             ("capture", WindowEvent::Focused(false)) => {
                 let _ = window.hide();
             }
-            (label, WindowEvent::Moved(p)) if windows::is_pill(label) && window.is_visible().unwrap_or(false) => {
-                windows::save_pill_position(window.app_handle(), label, *p);
-            }
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
@@ -207,6 +204,7 @@ pub fn run() {
             commands::claude_version,
             commands::open_main,
             commands::pill_mode,
+            commands::hide_pills,
             update::check_update,
             update::install_update,
         ])

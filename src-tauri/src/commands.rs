@@ -148,7 +148,13 @@ pub fn open_main(app: AppHandle) {
 #[tauri::command]
 pub fn pill_mode(app: AppHandle) {
     windows::hide_main(&app);
-    windows::show_pills(&app);
+    windows::show_pills(&app, true);
+}
+
+/// Hides the pills until the next session; the menu bar can bring them back.
+#[tauri::command]
+pub fn hide_pills(app: AppHandle) {
+    windows::hide_pills(&app);
 }
 
 #[tauri::command]
@@ -436,7 +442,7 @@ pub fn save_settings(app: AppHandle, state: State<AppState>, settings: Settings)
     // A running session picks up changed blocking and pill settings right away.
     let focusing = state.focus.lock().unwrap().as_ref().is_some_and(|a| a.kind == Kind::Focus);
     if focusing && windows::pills_visible(&app) {
-        windows::show_pills(&app);
+        windows::show_pills(&app, false);
     }
     if focusing {
         let on = settings.block_sites && !settings.blocked_sites.is_empty();

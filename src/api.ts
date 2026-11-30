@@ -125,6 +125,8 @@ export const api = {
   claudeVersion: () => call<string | null>("claude_version"),
   openMain: () => call<void>("open_main"),
   pillMode: () => call<void>("pill_mode"),
+  /** Hides the floating pill until the next session. */
+  hidePills: () => call<void>("hide_pills"),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   /** Downloads, installs and restarts the app; emits `update-progress`. */
   installUpdate: () => call<void>("install_update"),

@@ -70,8 +70,9 @@ Chọn số phút (10, 15, 25, 45), hoặc kéo quanh đĩa để chỉnh. Bấm
 
 ![Khung nổi: giờ còn lại, bước đang làm và các nút Xong bước, Tạm dừng, Mở app](docs/images/pill.png)
 
-Kéo khung đi đâu cũng được, app nhớ vị trí theo từng màn hình. Bấm ✓ khi xong một bước, khung chuyển sang
-bước kế. Biểu tượng trên thanh menu cũng có **Xong bước này** và **Tạm dừng**. Hết giờ, app gửi một lời nhắc
+Mỗi phiên khung nằm ở góc phải trên màn hình, kéo đi đâu cũng được. Bấm ✓ khi xong một bước, khung chuyển sang
+bước kế. Không muốn thấy khung thì bấm ✕ để ẩn tới phiên sau (hiện lại bằng **Ẩn hoặc hiện khung nổi** trên
+thanh menu), hoặc tắt hẳn trong Cài đặt. Biểu tượng trên thanh menu cũng có **Xong bước này** và **Tạm dừng**. Hết giờ, app gửi một lời nhắc
 nhẹ; đang vào guồng thì cứ làm tiếp.
 
 Học bằng sách giấy, hay muốn cả màn hình chỉ có đồng hồ? Bật **màn tập trung toàn cửa sổ** trong Cài đặt.
@@ -144,7 +145,7 @@ hơn.
 - Phím ghi nhanh toàn cục chỉ chạy ở phiên đăng nhập **Xorg**. Ở phiên Wayland (mặc định), dùng mục
   **Ghi nhanh ý nghĩ…** trên biểu tượng ở thanh trên cùng.
 - Ẩn app gây xao nhãng chỉ có trên macOS. Chặn trang web vẫn chạy bình thường.
-- App chạy qua XWayland để khung nổi luôn nằm trên và nhớ được vị trí. Muốn chạy Wayland thuần thì đặt
+- App chạy qua XWayland để khung nổi luôn nằm trên và đặt được vị trí. Muốn chạy Wayland thuần thì đặt
   `GDK_BACKEND=wayland` trước khi mở app.
 
 ## Dữ liệu và quyền riêng tư

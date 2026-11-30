@@ -54,7 +54,7 @@ SVG attributes use `var(--color-ink)` etc.
 
 **State (`state.rs`).** `AppState` holds `Mutex`es for the `Db`, `Settings` (persisted as JSON in the
 `kv` table), the active focus session (`Option<focus::Active>`), and site-block/pill bookkeeping. Small
-per-day flags (bad day, current task, pill positions) also live in `kv`.
+per-day flags (bad day, current task) also live in `kv`.
 
 **Background loop (`lib.rs`).** A 1 s interval calls `focus::tick` (tray title, nudges when time is up,
 auto-ending breaks, hiding blocked apps every 2 s, saving session progress every 15 s) and `commands::roll_day`
