@@ -1,5 +1,6 @@
-// Draws the app icon (a marigold time disc with a wedge left) and the
-// menu bar template icon as PNGs, without image libraries.
+// Draws the app icon (the time disc as an engraved dial on rag paper, its
+// time left in the printer's vermilion) and the menu bar template icon as
+// PNGs, without image libraries.
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
@@ -63,19 +64,62 @@ const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pa
 const turn = (dx, dy) => ((Math.atan2(dx, -dy) / (2 * Math.PI)) + 1) % 1;
 const LEFT = 0.7; // fraction of the disc still to go
 
-function inRoundedSquare(x, y, m, r) {
-  const qx = Math.max(Math.abs(x - 0.5) - (0.5 - m - r), 0);
-  const qy = Math.max(Math.abs(y - 0.5) - (0.5 - m - r), 0);
-  return Math.hypot(qx, qy) <= r;
+// Signed distance to the rounded square of margin m and corner radius r.
+function roundedSquare(x, y, m, r) {
+  const qx = Math.abs(x - 0.5) - (0.5 - m - r);
+  const qy = Math.abs(y - 0.5) - (0.5 - m - r);
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
 }
 
-const ground = hex("#1C2030"), sun = hex("#F2A007"), dim = hex("#2D3346"), knob = hex("#EDEFF3");
+// Distance from p to the segment from the centre along angle `a` (turns), length len.
+function toRay(dx, dy, a, len) {
+  const ux = Math.sin(a * 2 * Math.PI), uy = -Math.cos(a * 2 * Math.PI);
+  const t = Math.min(Math.max(dx * ux + dy * uy, 0), len);
+  return Math.hypot(dx - ux * t, dy - uy * t);
+}
+
+// The app's own tokens (src/styles.css, light scheme).
+const paper = hex("#F4ECD8"), face = hex("#FBF6E9"), ink = hex("#2A2119"), sun = hex("#A8321E"), drained = hex("#E8DCC3");
+const laid = hex("#E9DFC7"), chain = hex("#E2D6BA");
+const M = 0.085, CORNER = 0.19; // tile margin and corner, as macOS icons
+const R = 0.335; // disc rim
+const RI = 0.272; // wedge radius
+const W = 0.019; // ink line width
 const app = render(1024, (x, y) => {
-  if (!inRoundedSquare(x, y, 0.08, 0.19)) return null;
-  const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy);
-  if (d < 0.045) return [...knob, 1];
-  if (d < 0.3) return [...(turn(dx, dy) < LEFT ? sun : dim), 1];
-  return [...ground, 1];
+  const sd = roundedSquare(x, y, M, CORNER);
+  // A soft shadow under the tile, as the system icons have.
+  if (sd > 0) {
+    const s = roundedSquare(x, y - 0.012, M, CORNER);
+    const a = 0.32 * Math.exp(-Math.max(s, 0) / 0.012);
+    return a > 0.004 ? [0, 0, 0, a] : null;
+  }
+  const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy), t = turn(dx, dy);
+  // The page: rag paper with laid and chain lines, inside a printed double
+  // rule, and a hairline edge.
+  if (sd > -0.006) return [...hex("#CDBB97"), 1];
+  if (d > R + W / 2) {
+    const near = (v, step, w) => { const f = (((v / step) % 1) + 1) % 1; return Math.min(f, 1 - f) * step < w; };
+    if (Math.abs(sd + 0.035) < 0.006 || Math.abs(sd + 0.052) < 0.0022) return [...ink, 1];
+    if (near(x - 0.5, 0.12, 0.0022)) return [...chain, 1];
+    if (near(y, 0.012, 0.0014)) return [...laid, 1];
+    return [...paper, 1];
+  }
+  // The rim and the hour ticks.
+  if (Math.abs(d - R) <= W / 2) return [...ink, 1];
+  if (Math.abs(d - (R - 0.026)) <= W / 5) return [...ink, 1];
+  const hour = Math.round(t * 12) / 12;
+  if (d > R - 0.05 && d < R - 0.012 && toRay(dx, dy, hour, 1) < W / 2.2) return [...ink, 1];
+  // The centre knob.
+  if (d < 0.016) return [...face, 1];
+  if (d < 0.046) return [...ink, 1];
+  // The wedge, outlined in ink like the disc in the app.
+  const inWedge = t < LEFT;
+  if (d <= RI + W / 2) {
+    if (toRay(dx, dy, 0, RI) < W / 2 || toRay(dx, dy, LEFT, RI) < W / 2) return [...ink, 1];
+    if (inWedge && Math.abs(d - RI) <= W / 2) return [...ink, 1];
+    if (d <= RI) return [...(inWedge ? sun : drained), 1];
+  }
+  return [...face, 1];
 });
 writeFileSync("src-tauri/icons/source.png", png(1024, 1024, app));
 

@@ -28,8 +28,8 @@ import {
 import { APP_VERSION, INSTALL_COMMAND } from "../update";
 
 // One settings block: a heading column beside its controls (stacked when narrow).
-const SECTION = "grid grid-cols-[220px_minmax(0,1fr)] gap-x-9 gap-y-2 border-t border-line py-[26px] max-[760px]:grid-cols-1";
-const HEAD_TITLE = "mb-1 text-base font-bold";
+const SECTION = "grid grid-cols-[220px_minmax(0,1fr)] gap-x-9 gap-y-2 border-t border-line py-7 max-[760px]:grid-cols-1";
+const HEAD_TITLE = "mb-1 text-mid font-semibold leading-snug";
 const HEAD_TEXT = "text-small text-muted";
 const BODY = "grid min-w-0 content-start gap-3.5";
 // Direct children of BODY that would otherwise run the full width.
@@ -151,7 +151,7 @@ function UpdateSection() {
             : "Lệnh này cài app trên máy mới, và cập nhật lên bản mới nhất khi chạy lại."}
         </p>
         <div className="flex max-w-[440px] items-center gap-2">
-          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[10px] border border-line bg-raised px-3 py-[9px] font-[family-name:monospace] text-small select-all">{INSTALL_COMMAND}</code>
+          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[3px] border-[1.5px] border-line bg-raised px-3 py-[9px] text-small select-all">{INSTALL_COMMAND}</code>
           <button className={btn()} onClick={copy}>
             {copied ? "Đã chép" : "Chép lệnh"}
           </button>
@@ -287,7 +287,7 @@ export function SettingsPage() {
             {s.blocked_apps.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {s.blocked_apps.map((a) => (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-raised py-0.5 pr-1 pl-3" key={a.bundle_id}>
+                  <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-line bg-ground py-0.5 pr-1 pl-3" key={a.bundle_id}>
                     {a.name}
                     <button
                       className={iconBtn}
@@ -364,7 +364,7 @@ export function SettingsPage() {
       <details
         className={cn(
           fold,
-          "border-t border-line [&>summary]:py-5 [&>summary]:font-semibold open:[&>summary]:pb-1",
+          "border-t border-line [&>summary]:py-5 [&>summary]:text-mid [&>summary]:font-semibold open:[&>summary]:pb-1",
         )}
       >
         <summary>Tuỳ chọn khác</summary>

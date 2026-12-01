@@ -1,10 +1,14 @@
 /* Một Việc
-   Day side: quiet fog and ink, one marigold disc that sits like an object.
-   Focus side: the whole window goes to night and the disc glows.
+   An eighteenth-century printed almanac: rag paper with faint laid lines,
+   iron-gall ink, and the printer's second colour, vermilion, reserved for the
+   one thing you are doing now (the current task, the start button, the time
+   on the engraved dial). Prussian blue, new in that century, marks what is
+   done and the breaks. One typeface, a Garamond. Dark mode is the same page
+   by candlelight.
 
    Styling is Tailwind utilities in the markup. This file only holds the design
    tokens (@theme), dark-mode overrides, base element rules and keyframes.
-   Shared control looks (buttons, fields, switches) live in src/ui.ts. */
+   Shared control looks (buttons, fields, switches) live in src/ui.tsx. */
 
 @import "tailwindcss";
 
@@ -19,43 +23,39 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  --color-ground: #eef0f5;
-  --color-rail: #e4e7ef;
-  --color-surface: #f6f7fa;
-  --color-raised: #ffffff;
-  --color-ink: #191d2c;
-  --color-ink-2: #444a5e;
-  --color-muted: #6b7186;
-  --color-line: #d6dae4;
-  --color-line-soft: #e5e8ef;
-  --color-sun: #f2a007;
-  --color-sun-strong: #d98a00;
-  --color-sun-ink: #2a1c00;
-  --color-sun-wash: #fcefd0;
-  --color-calm: #14907b;
-  --color-calm-wash: #d6efe9;
-  --color-face: #ffffff;
-  --color-face-drained: #e4e7ef;
-  --color-danger: #b4443c;
-  --color-focus-ring: #3b5bdb;
+  /* Paper and ink. `ground` is the page, `raised` a slip of paper laid on it. */
+  --color-ground: #f4ecd8;
+  --color-raised: #fbf6e9;
+  --color-ink: #2a2119;
+  --color-ink-2: #46392b;
+  --color-muted: #6f5f4b;
+  --color-line: #c5b597;
+  --color-line-soft: #e0d4bb;
+  /* Vermilion, the printer's red. `sun-ink` is the paper-coloured type on it. */
+  --color-sun: #a8321e;
+  --color-sun-strong: #8c2615;
+  --color-sun-ink: #fbf6e9;
+  /* Prussian blue: what is done, and the breaks. */
+  --color-tick: #1f4a6e;
+  --color-calm: #1f4a6e;
+  --color-calm-wash: #dce3e6;
+  --color-face: #fbf6e9;
+  --color-face-drained: #e8dcc3;
+  --color-danger: #7a2414;
+  --color-focus-ring: #1f4a6e;
+  /* The faded red rule of a ledger's margin (Ý nghĩ, Nhìn lại). */
+  --color-margin: #c39784;
 
-  /* The focus side is always night, in both colour schemes. */
-  --color-night: #0b0e19;
-  --color-night-2: #181d33;
-  --color-night-ink: #eef1f8;
-  --color-night-muted: #a3abc4;
-  --color-night-calm: #3cc2a8;
+  /* The one typeface. The token keeps Tailwind's default name. */
+  --font-sans: "EB Garamond Variable", "Iowan Old Style", Georgia, serif;
 
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-
-  --text-small: 12.5px;
-  --text-base: 15px;
-  --text-mid: 18px;
-  --text-big: 24px;
-  --text-title: 38px;
+  --text-small: 14px;
+  --text-base: 17px;
+  --text-mid: 20px;
+  --text-big: 27px;
+  --text-title: 42px;
 
   /* Dark mode swaps the values, so the utilities point at plain variables. */
-  --shadow-soft: var(--sh-soft);
   --shadow-card: var(--sh-card);
 
   --animate-breathe: breathe 8s ease-in-out infinite;
@@ -156,12 +156,12 @@
   @keyframes pill-glow {
     0%,
     100% {
-      box-shadow: inset 0 0 0 1.5px rgb(242 160 7 / 0.45);
+      box-shadow: inset 0 0 0 1.5px var(--color-ink);
     }
     50% {
       box-shadow:
-        inset 0 0 0 2.5px rgb(242 160 7 / 0.95),
-        inset 0 0 18px rgb(242 160 7 / 0.28);
+        inset 0 0 0 3px var(--color-sun-strong),
+        inset 0 0 16px color-mix(in srgb, var(--color-sun) 45%, transparent);
     }
   }
 }
@@ -170,36 +170,42 @@
 @custom-variant short (@media (max-height: 780px));
 
 :root {
+  /* The rag-paper page (ui.tsx `paper`): grain, faint laid lines and the
+     wider chain lines of the paper mould. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper:
+    var(--paper-grain),
+    linear-gradient(to right, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 2.5%, transparent) 1px, transparent 1px);
+  --paper-size: 180px 180px, 96px 100%, 100% 4px;
   /* Dropdown chevron (ui.tsx `select`). */
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7186' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-  --sh-soft: 0 1px 2px rgb(25 29 44 / 0.06);
-  --sh-card: 0 1px 2px rgb(25 29 44 / 0.05), 0 10px 28px rgb(25 29 44 / 0.07);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236f5f4b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  --sh-card: 0 1px 2px rgb(42 33 25 / 0.1), 0 12px 32px rgb(42 33 25 / 0.14);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ground: #151927;
-    --color-rail: #10131e;
-    --color-surface: #1b2032;
-    --color-raised: #222839;
-    --color-ink: #eaedf5;
-    --color-ink-2: #c4c9d7;
-    --color-muted: #9198ae;
-    --color-line: #2f3649;
-    --color-line-soft: #262c3e;
-    --color-sun: #f5b324;
-    --color-sun-strong: #f8c454;
-    --color-sun-ink: #241800;
-    --color-sun-wash: #372e1c;
-    --color-calm: #3cc2a8;
-    --color-calm-wash: #193834;
-    --color-face: #222839;
-    --color-face-drained: #2a3044;
-    --color-danger: #ef7d73;
-    --color-focus-ring: #8ea6ff;
-    --sh-soft: 0 1px 2px rgb(0 0 0 / 0.3);
-    --sh-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 30px rgb(0 0 0 / 0.3);
+    --color-ground: #1d1812;
+    --color-raised: #262019;
+    --color-ink: #efe4cb;
+    --color-ink-2: #d9cba9;
+    --color-muted: #ab9a7c;
+    --color-line: #4d4232;
+    --color-line-soft: #372e23;
+    --color-sun: #e2734f;
+    --color-sun-strong: #ee8a69;
+    --color-sun-ink: #1d1812;
+    --color-tick: #8db3d6;
+    --color-calm: #8db3d6;
+    --color-calm-wash: #1f2c37;
+    --color-face: #1d1812;
+    --color-face-drained: #2f281e;
+    --color-danger: #f0937a;
+    --color-focus-ring: #8db3d6;
+    --color-margin: #6e4436;
+    --sh-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px rgb(0 0 0 / 0.35);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8977a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
 }
@@ -212,10 +218,13 @@
   }
 
   body {
-    background: var(--color-ground);
+    background-color: var(--color-ground);
     color: var(--color-ink);
     font-size: var(--text-base);
     line-height: 1.5;
+    /* Lining figures everywhere: Garamond's default old-style figures rise and
+       fall, which reads as a second typeface next to the clock digits. */
+    font-feature-settings: "lnum" 1;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     -webkit-user-select: none;
@@ -244,10 +253,15 @@
     font-size: var(--text-small);
     border: 1px solid var(--color-line);
     border-bottom-width: 2px;
-    border-radius: 5px;
+    border-radius: 4px;
     padding: 0 6px;
     background: var(--color-raised);
     color: var(--color-ink-2);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-sun) 70%, transparent);
+    color: var(--color-sun-ink);
   }
 
   /* Number boxes: no spinner arrows. */

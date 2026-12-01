@@ -74,16 +74,17 @@ export function ThoughtsPage() {
         loadError && <LoadError text={loadError} retry={bump} />
       ) : items.length === 0 ? (
         <p className="mt-[30px] text-muted">
-          Trống trơn. Đầu óc nhẹ nhõm.
+          Trống trơn. Đầu óc nhẹ nhõm. Ý nào chợt nảy ra thì ghi ở dòng trên.
         </p>
       ) : (
-        <ul className="mt-[22px] rounded-xl bg-raised shadow-soft">
+        <ul className="mt-7 border-t border-line">
           {items.map((t) => (
-            <li className="flex items-center gap-3 py-3 pr-3 pl-4 border-line-soft not-first:border-t" key={t.id}>
-              <div className="flex-1 min-w-0">
-                {t.text}
-                <div className="text-small text-muted">{when(t.created_at)}</div>
-              </div>
+            <li className="grid grid-cols-[5.2em_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-b border-line" key={t.id}>
+              {/* The time sits in the margin, left of the red rule. */}
+              <time className="self-stretch flex items-center pr-3 border-r-[1.5px] border-margin text-small text-muted tabular-nums">
+                {when(t.created_at)}
+              </time>
+              <div className="py-3.5 pl-3 pr-2 min-w-0 wrap-anywhere">{t.text}</div>
               <button className={btn()} onClick={() => toTask(t)}>
                 Thành việc
               </button>

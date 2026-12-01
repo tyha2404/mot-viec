@@ -4,7 +4,7 @@ import { useApp } from "../App";
 import { Disc, clock } from "../components/Disc";
 import { LoadError } from "../components/LoadError";
 import { typing, useBreakdown, useSession } from "../session";
-import { Thinking, addRow, btn, cn, field, fold, linkSmall, seg, segBtn, switchInput, switchLabel } from "../ui";
+import { Thinking, addRow, btn, cn, field, fold, linkSmall, mark, seg, segBtn, switchInput, switchLabel } from "../ui";
 
 const MINUTES_KEY = "mv-last-minutes";
 function lastMinutes(): number | null {
@@ -44,7 +44,8 @@ function greeting(): string {
   return "Buổi tối";
 }
 
-const nowTop = "flex items-start justify-between gap-5 mb-10";
+const nowTop =
+  "flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5 mb-10 short:pb-3 short:mb-6 border-b-[3px] border-double border-line";
 
 function TopBar() {
   const { day, bump, toast, go } = useApp();
@@ -61,10 +62,10 @@ function TopBar() {
   return (
     <header className={nowTop}>
       <div>
-        <p className="font-bold text-mid">{greeting()}</p>
-        <p className="text-muted">{dateLine(day.date)}</p>
+        <p className="text-muted">{greeting()}</p>
+        <p className="text-big font-semibold leading-tight">{dateLine(day.date)}</p>
       </div>
-      <div className="flex items-center gap-[22px] text-ink-2">
+      <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2 text-ink-2">
         {day.plan_total > 0 && (
           <button
             className="inline-flex items-center gap-2 font-semibold text-left rounded-md hover:text-ink focus-visible:outline-offset-[3px]"
@@ -76,8 +77,8 @@ function TopBar() {
                 <i
                   key={i}
                   className={cn(
-                    "size-2 rounded-full border-[1.5px] border-muted/70",
-                    i < day.plan_done && "bg-calm border-calm",
+                    "size-2.5 rounded-[3px] border-[1.5px] border-ink/60",
+                    i < day.plan_done && "bg-tick border-tick",
                   )}
                 />
               ))}
@@ -87,7 +88,7 @@ function TopBar() {
         )}
         {day.streak > 0 && (
           <span className="inline-flex items-center gap-1.5 font-semibold" title="Số ngày liên tiếp có tập trung">
-            <svg className="size-4 fill-sun" viewBox="0 0 16 16" aria-hidden="true">
+            <svg className="size-4 fill-none stroke-ink stroke-[1.4] [stroke-linejoin:round]" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 1.5c.4 2.3 3.8 3.8 3.8 7.4A3.8 3.8 0 0 1 8 12.7a3.8 3.8 0 0 1-3.8-3.8c0-1.7.9-2.6 1.6-3.4.2 1 .8 1.7 1.5 1.9C7 5.6 7.2 3.3 8 1.5Z" />
             </svg>
             {day.streak} ngày liên tiếp
@@ -106,9 +107,9 @@ function Progress({ task, redo, busy }: { task: TaskTree; redo: () => void; busy
   if (task.steps.length === 0) return null;
   const done = task.steps.filter((s) => s.done_at).length;
   return (
-    <div className="flex items-center gap-1 mb-6" aria-label={`Đã xong ${done} trên ${task.steps.length} bước`}>
+    <div className="flex flex-wrap items-center gap-1.5 mb-7" aria-label={`Đã xong ${done} trên ${task.steps.length} bước`}>
       {task.steps.map((s) => (
-        <i key={s.id} className={cn("h-1.5 flex-1 max-w-10 rounded-[3px] bg-line", s.done_at && "bg-calm")} />
+        <i key={s.id} className={cn("size-3 rounded-[3px] border-[1.5px] border-ink/60", s.done_at && "bg-tick border-tick")} />
       ))}
       <span className="ml-2.5 text-small text-muted tabular-nums">
         {done}/{task.steps.length} bước
@@ -121,8 +122,8 @@ function Progress({ task, redo, busy }: { task: TaskTree; redo: () => void; busy
 }
 
 const stepBtn = cn(
-  "grid place-items-center size-10 rounded-[10px] bg-raised text-ink-2 shadow-soft border border-line",
-  "enabled:hover:text-ink enabled:hover:border-muted disabled:opacity-40 disabled:cursor-default [&_svg]:size-4",
+  "grid place-items-center size-10 rounded-full bg-ground text-ink-2 border-[1.5px] border-line",
+  "enabled:hover:text-ink enabled:hover:border-ink disabled:opacity-40 disabled:cursor-default [&_svg]:size-4",
   plainFocus,
 );
 
@@ -145,9 +146,9 @@ function MinuteStepper({ value, onChange }: { value: number; onChange: (m: numbe
         </svg>
       </button>
       {editing ? (
-        <span className="inline-flex items-baseline gap-1.5 text-[54px] font-extrabold tracking-[-0.035em] tabular-nums leading-none">
+        <span className="inline-flex items-baseline gap-1.5 text-[54px] font-semibold tracking-[-0.01em] tabular-nums leading-none">
           <input
-            className="w-[2.4em] p-0 text-right border-0 border-b-[3px] border-sun bg-transparent outline-none text-ink"
+            className="w-[2.4em] p-0 text-right border-0 border-b-[3px] border-ink bg-transparent outline-none text-ink"
             autoFocus
             inputMode="numeric"
             value={text}
@@ -159,13 +160,13 @@ function MinuteStepper({ value, onChange }: { value: number; onChange: (m: numbe
             }}
             aria-label="Số phút"
           />
-          <small className="text-mid font-semibold tracking-normal text-muted">phút</small>
+          <small className="font-sans text-mid font-semibold tracking-normal text-muted">phút</small>
         </span>
       ) : (
         <button
           className={cn(
-            "text-[length:clamp(40px,4.4vw,54px)] font-extrabold tracking-[-0.035em] tabular-nums leading-none",
-            "rounded-[10px] py-0.5 px-2 cursor-text hover:bg-ink/6",
+            "text-[length:clamp(40px,4.4vw,54px)] font-semibold tracking-[-0.01em] tabular-nums leading-none",
+            "rounded-lg py-1 px-2 cursor-text hover:bg-ink/6",
             plainFocus,
           )}
           onClick={() => {
@@ -188,8 +189,8 @@ function MinuteStepper({ value, onChange }: { value: number; onChange: (m: numbe
 
 // content-box like the old `all: unset` button: the row reaches 8px past the column.
 const pickBtn = cn(
-  "flex justify-between gap-3 box-content w-full py-3 px-1 border-t border-line font-semibold text-left",
-  "hover:text-sun-strong",
+  "flex justify-between gap-3 box-content w-full py-3 px-1 border-b border-line-soft font-semibold text-left",
+  "hover:bg-ink/4",
   plainFocus,
 );
 
@@ -215,11 +216,12 @@ function PickList({ tasks, onPick }: { tasks: TaskTree[]; onPick: (id: number) =
   );
 }
 
-const nextStep = "flex gap-3.5 items-start bg-raised rounded-[14px] py-4 px-[18px] mb-7 shadow-soft";
+// The next step, written as a numbered line between two dashed rules.
+const nextStep = "flex gap-4 items-start py-4 mb-7 border-y border-line";
 const stepNo =
-  "flex-none grid place-items-center size-[30px] rounded-full bg-sun text-sun-ink font-extrabold tabular-nums";
-const stepTitle = "text-mid font-bold leading-[1.35]";
-const pickLabel = "mt-[34px] mb-2 text-muted";
+  "flex-none grid place-items-center size-9 rounded-full border-[1.5px] border-ink text-base font-semibold tabular-nums";
+const stepTitle = "text-mid font-semibold leading-[1.35]";
+const pickLabel = "mt-[34px] mb-1 text-muted";
 
 export function NowPage() {
   const { focus, day, lastSession, setLastSession, setImmersed, settings, bump } = useApp();
@@ -258,16 +260,16 @@ export function NowPage() {
     return (
       <>
         <TopBar />
-        <section className="flex items-center gap-[22px] py-[18px] px-[22px] rounded-[18px] bg-raised shadow-card max-w-[44em]">
-          <Disc kind={focus.kind} plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={88} />
-          <div className="flex-1 min-w-0">
+        <section className="flex flex-wrap items-center gap-[22px] py-5 px-6 rounded-[3px] border-[4px] border-double border-ink bg-raised max-w-[46em]">
+          <Disc kind={focus.kind} plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={92} />
+          <div className="flex-1 min-w-[12em]">
             <p className="text-muted mb-0.5">{focus.kind === "break" ? "Đang nghỉ" : "Đang tập trung"}</p>
-            <p className="text-mid font-bold">{s.step?.title ?? s.current?.title ?? focus.task_title}</p>
-            <p className="text-muted">
+            <p className="text-mid font-semibold leading-snug wrap-anywhere">{s.step?.title ?? s.current?.title ?? focus.task_title}</p>
+            <p className="text-muted tabular-nums">
               Còn {clock(Math.max(0, focus.planned_secs - focus.elapsed_secs))}
             </p>
           </div>
-          <div className="flex flex-col gap-2 flex-1 min-w-0">
+          <div className="flex flex-col gap-2 flex-1 min-w-[12em]">
             {focus.kind === "focus" && (
               <button className={btn("primary")} onClick={() => api.pillMode()}>
                 Thu thành khung nổi
@@ -288,7 +290,7 @@ export function NowPage() {
       <>
         <TopBar />
         <section className="max-w-[34em] mt-6">
-          <h1 className="text-title leading-[1.12] font-extrabold tracking-[-0.03em] mb-2.5 text-balance">Làm gì tiếp?</h1>
+          <h1 className="text-[48px] leading-[1.1] font-semibold tracking-[-0.01em] mb-3 text-balance">Làm gì tiếp?</h1>
           <p className="text-muted">Chọn một việc thôi. Những việc khác cứ để đó.</p>
           <form
             className={cn(addRow, "mt-6")}
@@ -340,14 +342,14 @@ export function NowPage() {
       <TopBar />
       <section
         className={cn(
-          "[--disc:clamp(220px,min(28vw,44vh),320px)] grid grid-cols-[minmax(0,1fr)_auto] gap-[clamp(28px,4vw,56px)] items-center",
+          "[--disc:clamp(220px,min(28vw,44vh),320px)] grid grid-cols-[minmax(0,1fr)_auto] gap-[clamp(28px,4vw,64px)] items-center",
           "max-[760px]:grid-cols-1 max-[760px]:gap-7",
         )}
       >
         <div className="min-w-0 max-w-[32em]">
           <p className={kicker}>Việc tiếp theo</p>
-          <h1 className="text-[length:clamp(28px,2.9vw,38px)] leading-[1.12] font-extrabold tracking-[-0.03em] mb-4 text-balance">
-            {cur.title}
+          <h1 className="text-[length:clamp(32px,3.5vw,48px)] leading-[1.15] font-semibold tracking-[-0.01em] mb-5 text-balance wrap-anywhere">
+            <span className={mark}>{cur.title}</span>
           </h1>
           <Progress task={cur} redo={() => ai.split(cur.id, true)} busy={ai.busy === cur.id} />
 
@@ -357,14 +359,14 @@ export function NowPage() {
                 {s.doneSteps + 1}
               </span>
               <div>
-                <p className="text-small text-muted">Bước tiếp theo</p>
+                <p className="text-muted">Bước tiếp theo</p>
                 <p className={stepTitle}>{s.step.title}</p>
                 {s.step.minutes && <p className="text-small text-muted">Khoảng {s.step.minutes} phút</p>}
               </div>
             </div>
           ) : cur.steps.length > 0 ? (
             <div className={nextStep}>
-              <span className={cn(stepNo, "bg-calm text-white")} aria-hidden="true">
+              <span className={cn(stepNo, "border-tick text-tick")} aria-hidden="true">
                 <svg className="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3.5 8.5l3 3 6-7" />
                 </svg>
@@ -377,7 +379,7 @@ export function NowPage() {
               </div>
             </div>
           ) : (
-            <div className={cn(nextStep, "bg-transparent border-[1.5px] border-dashed border-line shadow-none")}>
+            <div className={cn(nextStep, "px-5 rounded-[3px] border-[1.5px] border-dashed bg-ground")}>
               <div>
                 <p className={stepTitle}>Thấy khó bắt đầu?</p>
                 <p className="text-small text-muted">Chia thành vài bước nhỏ, bước đầu chỉ mất vài phút. Hoặc cứ bắt đầu luôn.</p>
@@ -398,7 +400,7 @@ export function NowPage() {
           )}
 
           {lastSession !== null && (
-            <div className="bg-calm-wash rounded-[14px] py-3.5 px-[18px] mb-[26px]">
+            <div className="bg-calm-wash rounded-[3px] border-l-[3px] border-calm py-3.5 px-[18px] mb-[26px]">
               <p>
                 <strong>Phiên vừa xong{lastSession > 0 ? `: ${lastSession} phút` : ""}.</strong> Nghỉ ngắn rồi làm tiếp sẽ giữ
                 sức lâu hơn.
@@ -427,7 +429,7 @@ export function NowPage() {
           <div className={actions}>
             <button className={btn("primary", "big")} onClick={() => s.start(chosen)}>
               Bắt đầu tập trung
-              <kbd className="bg-white/35 border-[rgb(42_28_0/0.18)] text-sun-ink font-semibold">Space</kbd>
+              <kbd className="bg-transparent border-sun-ink/35 text-sun-ink font-semibold">Space</kbd>
             </button>
             {cur.steps.length === 0 && (
               <button className={btn()} onClick={() => s.finishTask(cur)}>
@@ -447,10 +449,10 @@ export function NowPage() {
             elapsedSecs={0}
             onPick={setChosen}
             size="100%"
-            className="inline align-baseline size-(--disc) [filter:drop-shadow(0_22px_30px_rgb(25_29_44/0.13))_drop-shadow(0_2px_4px_rgb(25_29_44/0.08))]"
+            className="inline align-baseline size-(--disc)"
           />
           <MinuteStepper value={chosen} onChange={setChosen} />
-          <div className="text-muted mt-2">
+          <div className="text-small text-muted mt-2">
             {day.bad_day ? "ngày khó thì làm ít thôi" : "kéo quanh đĩa hoặc bấm vào số để chỉnh"}
           </div>
         </div>

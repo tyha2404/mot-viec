@@ -15,7 +15,7 @@ import {
 } from "../api";
 import { useApp } from "../App";
 import { useBreakdown } from "../session";
-import { Thinking, addRow, btn, check, cn, field, fold, iconBtn, linkSmall, pageHead, pageTitle, seg, segBtn } from "../ui";
+import { Thinking, addRow, btn, check, cn, field, fold, iconBtn, linkSmall, mark, pageHead, pageTitle, seg, segBtn } from "../ui";
 
 const muted = "text-muted text-small";
 const row = "flex flex-wrap items-center gap-2.5";
@@ -63,7 +63,7 @@ function RepeatPicker({ mask, onChange }: { mask: number; onChange: (m: number) 
           key={d}
           className={cn(
             segBtn,
-            "min-w-[30px] px-2 font-semibold text-muted aria-pressed:bg-calm aria-pressed:text-white aria-pressed:shadow-soft",
+            "min-w-9 h-9 px-1.5 font-sans text-base font-semibold text-muted aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1.5px_var(--color-ink)]",
           )}
           aria-pressed={!!(mask & (1 << i))} onClick={() => onChange(mask ^ (1 << i))}>
           {d}
@@ -74,7 +74,11 @@ function RepeatPicker({ mask, onChange }: { mask: number; onChange: (m: number) 
 }
 
 const taskList = "grid gap-0.5";
-const detail = "bg-raised rounded-[18px] p-[clamp(20px,2.2vw,28px)] min-h-[300px] shadow-card";
+// The right-hand page of the open notebook: a fold down its left edge.
+const detail =
+  "relative min-h-[300px] pl-[clamp(24px,3vw,40px)] py-1 border-l-[1.5px] border-line " +
+  "before:content-[''] before:absolute before:inset-y-0 before:left-0 before:w-7 before:pointer-events-none " +
+  "before:bg-[linear-gradient(to_right,rgb(0_0_0/0.05),transparent)]";
 const repeatPanel = "grid justify-items-start gap-2.5 mt-4 mb-[22px]";
 const repeatLine = "flex flex-wrap items-center gap-x-3.5 gap-y-2";
 const repeatLabelCls = "text-ink-2 font-semibold";
@@ -117,16 +121,16 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
     }));
 
   return (
-    <li className="group relative flex items-start gap-3 py-[9px] border-b border-line-soft">
+    <li className="group relative flex items-start gap-3 py-[9px] border-b border-line">
       {template ? (
         <span
-          className="flex-none grid place-items-center size-[21px] mt-0.5 after:content-[''] after:size-1.5 after:rounded-full after:bg-line"
+          className="flex-none grid place-items-center size-[18px] mt-[3px] after:content-[''] after:size-1.5 after:rounded-full after:bg-ink/55"
           aria-hidden="true"
         />
       ) : (
         <input
           type="checkbox"
-          className={cn(check, "mt-0.5")}
+          className={cn(check, "mt-[3px]")}
           checked={!!step.done_at}
           onChange={(e) => toggle(e.target.checked)}
           aria-label={`Xong: ${step.title}`}
@@ -154,7 +158,7 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
       />
       {/* Move and delete appear over the row on hover, so they take no width
           from the step name the rest of the time. */}
-      <span className="absolute right-0 top-1/2 -translate-y-1/2 flex pl-7 bg-[linear-gradient(to_right,transparent,var(--color-raised)_26px)] opacity-0 pointer-events-none transition-opacity duration-[120ms] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
+      <span className="absolute right-0 top-1/2 -translate-y-1/2 flex pl-7 bg-[linear-gradient(to_right,transparent,var(--color-ground)_26px)] opacity-0 pointer-events-none transition-opacity duration-[120ms] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
         <button className={iconBtn} title="Lên" aria-label="Chuyển lên" onClick={act(() => api.moveTask(step.id, -1))}>
           <Up />
         </button>
@@ -243,7 +247,7 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
   return (
     <section className={detail} aria-label="Chi tiết việc">
       {copy && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2.5 text-muted text-small [&_svg]:size-3.5 [&_svg]:text-calm">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2.5 text-muted text-small [&_svg]:size-3.5 [&_svg]:text-ink-2">
           <Repeat />
           Việc lặp lại, bản của hôm nay.
           {related && (
@@ -255,7 +259,7 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
       )}
       <AutoText
         className={cn(
-          "text-[26px] font-extrabold tracking-[-0.02em] leading-[1.25] rounded-md",
+          "text-[32px] font-semibold tracking-[-0.01em] leading-[1.2] rounded-[3px]",
           focusShadow,
         )}
         value={title} onChange={setTitle} onCommit={saveTitle} label="Tên việc" />
@@ -338,7 +342,7 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
       )}
 
       {repeatDraft !== null && (
-        <div className={cn(repeatPanel, "mt-[26px] mb-0 p-[18px] border border-line-soft rounded-[14px] bg-surface")}>
+        <div className={cn(repeatPanel, "mt-[26px] mb-0 p-[18px] border-[1.5px] border-dashed border-line rounded-[3px] bg-ground")}>
           <p className="max-w-[60ch]">Lặp lại vào</p>
           <div className={repeatLine}>
             <RepeatPicker mask={repeatDraft} onChange={setRepeatDraft} />
@@ -425,13 +429,13 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
   return (
     <li
       className={cn(
-        "group flex items-center gap-2.5 pl-3 pr-1 rounded-[10px]",
-        selected ? "bg-raised shadow-soft" : "hover:bg-raised/60",
+        "group flex items-center gap-3 pl-3 pr-1 rounded-[3px]",
+        selected ? "bg-ink/7" : "hover:bg-ink/4",
       )}
       aria-current={selected ? "true" : undefined}
     >
       {template ? (
-        <span className="flex-none grid place-items-center size-[21px] text-calm [&_svg]:size-4" aria-hidden="true">
+        <span className="flex-none grid place-items-center size-[18px] text-ink-2 [&_svg]:size-4" aria-hidden="true">
           <Repeat />
         </span>
       ) : (
@@ -467,8 +471,8 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
         )}
         {template && <span className={cn(muted, "col-span-full")}>{repeatLabel(t.repeat!)}</span>}
         {current && (
-          <span className="col-span-full inline-flex items-center gap-1.5 text-small text-sun-strong font-semibold before:content-[''] before:size-[7px] before:rounded-full before:bg-sun">
-            Việc chính hiện tại
+          <span className="col-span-full justify-self-start text-small">
+            <span className={mark}>Việc chính hiện tại</span>
           </span>
         )}
       </button>
@@ -477,7 +481,7 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
           className={cn(
             iconBtn,
             "flex-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
-            planned && "text-sun-strong hover:text-sun-strong",
+            planned && "text-ink",
           )}
           aria-pressed={planned}
           title={planned ? "Bỏ khỏi hôm nay" : "Đưa vào hôm nay"}
@@ -579,7 +583,7 @@ export function TasksPage() {
       <div className={pageHead}>
         <h1 className={pageTitle}>Việc</h1>
       </div>
-      <div className="grid grid-cols-[minmax(220px,300px)_minmax(0,1fr)] max-[760px]:grid-cols-1 gap-[clamp(18px,2.4vw,30px)] items-start">
+      <div className="grid grid-cols-[minmax(220px,320px)_minmax(0,1fr)] max-[760px]:grid-cols-1 gap-[clamp(24px,3vw,40px)] items-start">
         <div className="grid gap-[22px]">
           <input
             className={field}
@@ -592,7 +596,7 @@ export function TasksPage() {
 
           <section>
             <header className="flex flex-wrap items-baseline justify-between gap-2.5 px-3 mb-1">
-              <h2 className="whitespace-nowrap text-mid font-bold">Hôm nay</h2>
+              <h2 className="whitespace-nowrap text-big font-semibold">Hôm nay</h2>
               {todayAll.length > 0 && (
                 <span className={cn(muted, "tabular-nums")}>
                   xong {todayDone.length}/{todayAll.length}
@@ -602,7 +606,7 @@ export function TasksPage() {
             {todayAll.length === 0 && <p className={cn(muted, "mx-3 mt-0.5 mb-2.5 leading-[1.5]")}>Việc bạn thêm ở trên sẽ vào đây.</p>}
             {todayAll.length > 0 && <ul className={taskList}>{[...todayOpen, ...todayDone].map(item)}</ul>}
             {!!day?.leftovers && (
-              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-2 py-[9px] px-3 rounded-[10px] bg-sun-wash text-small">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-3 py-2.5 px-3 rounded-[3px] border-[1.5px] border-dashed border-line bg-ground text-small">
                 Còn {day.leftovers} việc của hôm trước chưa xong.
                 <button className={linkSmall} onClick={pullLeftovers}>
                   Đưa vào hôm nay
@@ -611,7 +615,7 @@ export function TasksPage() {
             )}
           </section>
 
-          <div className="grid gap-1 pt-3 border-t border-line-soft">
+          <div className="grid gap-1 pt-3 border-t-[3px] border-double border-line">
             <Fold title="Để sau" count={later.length}>
               {later.map(item)}
             </Fold>

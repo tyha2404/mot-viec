@@ -4,7 +4,7 @@ import { api, errText } from "./api";
 import { hideThisWindow, on } from "./bridge";
 import { DiscMark } from "./components/Disc";
 import { useOnce } from "./hooks";
-import { cn } from "./ui";
+import { cn, paper } from "./ui";
 
 export function Capture() {
   const [text, setText] = useState("");
@@ -41,11 +41,11 @@ export function Capture() {
     });
 
   return (
-    <div className="h-screen flex items-center gap-3 px-4 border border-line [&>svg]:size-[22px] [&>svg]:flex-none">
+    <div className={cn("h-screen flex items-center gap-3 px-4 border-[1.5px] border-ink [&>svg]:size-[22px] [&>svg]:flex-none", paper)}>
       <DiscMark />
       <input
         ref={input}
-        className="flex-1 appearance-none outline-none text-mid placeholder:text-muted"
+        className="flex-1 min-w-0 h-10 bg-transparent appearance-none outline-none border-b-[1.5px] border-line focus:border-ink text-mid placeholder:text-muted"
         value={text}
         placeholder={saved ? "Đã cất. Quay lại việc thôi." : "Ý gì vừa nảy ra? Ghi lại rồi quay về việc"}
         onChange={(e) => setText(e.target.value)}

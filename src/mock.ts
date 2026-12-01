@@ -4,7 +4,8 @@
 // &bad=1 (bad-day mode), &mini=1 (session running, immersive screen minimised),
 // &noplan=1 (nothing planned for today), &sel=<task id> (Tasks page selection),
 // &update=1 (a newer release is out), &update=manual (one is out but the updater
-// cannot install it, so Settings shows the install command).
+// cannot install it, so Settings shows the install command), &full=1 (focus uses
+// the full-window screen instead of the pill).
 import type { BlockedApp, Day, FocusStatus, NewStep, Review, Settings, Task, Thought } from "./api";
 
 const q = new URLSearchParams(location.search);
@@ -97,7 +98,7 @@ let settings: Settings = {
   block_apps: true,
   blocked_apps: [{ name: "Messenger", bundle_id: "com.facebook.archon" }],
   ai_claude_login: true,
-  focus_fullscreen: false,
+  focus_fullscreen: q.has("full"),
   pill_enabled: true,
   pill_all_screens: true,
 };

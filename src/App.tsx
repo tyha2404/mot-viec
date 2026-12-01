@@ -10,44 +10,9 @@ import { ReviewPage } from "./pages/Review";
 import { SettingsPage } from "./pages/Settings";
 import { useUpdate, type Update } from "./update";
 import { UpdateDialog } from "./components/UpdateDialog";
-import { cn } from "./ui";
+import { cn, paper, mark } from "./ui";
 
 export type Page = "now" | "tasks" | "thoughts" | "review" | "settings";
-
-const icon = {
-  now: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="10" cy="10" r="7.2" />
-      <path d="M10 10V2.8A7.2 7.2 0 0 1 16.9 12.1Z" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  tasks: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 5.5l1.5 1.5 2.5-3" />
-      <path d="M10 5.5h6.5M10 10h6.5M10 14.5h6.5" />
-      <circle cx="5.2" cy="10" r="1" fill="currentColor" stroke="none" />
-      <circle cx="5.2" cy="14.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  thoughts: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7.5 15.5h5M8.3 18h3.4" />
-      <path d="M10 2.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9Z" />
-    </svg>
-  ),
-  review: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M4 16.5V11M8 16.5V6M12 16.5V9M16 16.5V3.5" />
-    </svg>
-  ),
-  settings: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M3 6h8M15 6h2M3 14h2M9 14h8" />
-      <circle cx="13" cy="6" r="2" />
-      <circle cx="7" cy="14" r="2" />
-    </svg>
-  ),
-};
 
 const PAGES: { id: Page; label: string }[] = [
   { id: "now", label: "Bây giờ" },
@@ -105,7 +70,7 @@ function Burst({ burst }: { burst: BurstState }) {
         x: `${Math.cos(a) * d}px`,
         y: `${Math.sin(a) * d}px`,
         s: `${6 + Math.random() * (burst.big ? 12 : 7)}px`,
-        c: i % 3 === 0 ? "var(--color-calm)" : "var(--color-sun)",
+        c: i % 3 === 0 ? "var(--color-tick)" : i % 3 === 1 ? "var(--color-ink)" : "var(--color-sun)",
       };
     });
   }, [burst]);
@@ -115,12 +80,12 @@ function Burst({ burst }: { burst: BurstState }) {
       {dots.map((d, i) => (
         <i
           key={i}
-          className="absolute w-(--s) h-(--s) rounded-full bg-(--c) animate-fly motion-reduce:hidden"
+          className="absolute w-(--s) h-(--s) rounded-[2px] rotate-45 bg-(--c) animate-fly motion-reduce:hidden"
           style={{ "--x": d.x, "--y": d.y, "--s": d.s, "--c": d.c } as React.CSSProperties}
         />
       ))}
-      <b className="absolute text-[40px] font-extrabold text-sun [text-shadow:0_2px_12px_rgb(0_0_0/0.15)] animate-rise motion-reduce:[animation-duration:0.01s]">
-        +{burst.points}
+      <b className="absolute text-[44px] font-semibold animate-rise motion-reduce:[animation-duration:0.01s]">
+        <span className={mark}>+{burst.points}</span>
       </b>
     </div>
   );
@@ -131,10 +96,10 @@ function DayRing({ day }: { day: Day }) {
   const n = Math.max(day.goal, 1);
   const r = 15;
   const len = 2 * Math.PI * r;
-  const gap = n > 1 ? 3 : 0;
+  const gap = n > 1 ? 4 : 0;
   const seg = len / n - gap;
   return (
-    <svg className="size-10" viewBox="0 0 40 40" aria-hidden="true">
+    <svg className="size-[22px] flex-none" viewBox="0 0 40 40" aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
         <circle
           key={i}
@@ -142,8 +107,8 @@ function DayRing({ day }: { day: Day }) {
           cy="20"
           r={r}
           fill="none"
-          strokeWidth="5"
-          stroke={i < day.sessions_today ? "var(--color-sun)" : "var(--color-line)"}
+          strokeWidth="6"
+          stroke={i < day.sessions_today ? "var(--color-ink)" : "var(--color-line)"}
           strokeDasharray={`${seg} ${len - seg}`}
           strokeDashoffset={-(i * (seg + gap)) + len / 4}
         />
@@ -152,8 +117,8 @@ function DayRing({ day }: { day: Day }) {
   );
 }
 
-// The rail's big numbers (sessions today, points).
-const railNumber = "block text-mid leading-[1.1] text-ink font-extrabold tabular-nums";
+// The page header's numbers (sessions today, points).
+const headNumber = "text-base font-semibold text-ink tabular-nums";
 
 export function App() {
   const q = new URLSearchParams(location.search);
@@ -222,7 +187,7 @@ export function App() {
   // shows the install command.
   const offerUpdate = () => (update.canInstall ? setShowUpdate(true) : setPage("settings"));
 
-  // Say once per version that an installable release is out; the rail keeps
+  // Say once per version that an installable release is out; the header keeps
   // a button to it until the app is updated.
   const { available, canInstall, latest } = update;
   useEffect(() => {
@@ -233,7 +198,7 @@ export function App() {
 
   useEffect(() => {
     api.getDay().then(setDay, (e) => toast(errText(e)));
-    // Rail badges only: the pages report their own load errors.
+    // Header numbers only: the pages report their own load errors.
     api.listThoughts().then((t) => setThoughtCount(t.length), () => {});
     api.review().then((r) => setPoints(r.points_total), () => {});
   }, [version, kind]);
@@ -264,95 +229,92 @@ export function App() {
 
   return (
     <AppCtx.Provider value={ctx}>
-      <div className="fixed inset-x-0 top-0 h-[38px]" data-tauri-drag-region />
-      <div className="grid grid-cols-[184px_1fr] h-full" inert={showImmersive}>
-        <aside className="relative flex flex-col bg-rail pt-[50px] px-3 pb-[18px]">
-          <div
-            className="flex items-center gap-2.5 font-extrabold text-[17px] tracking-[-0.015em] px-2.5 pb-[22px] [&_svg]:size-[22px]"
-            data-tauri-drag-region
-          >
+      <div className={cn("flex flex-col h-full", paper)} inert={showImmersive}>
+        {/* The page header: the window's traffic lights sit at its left end. */}
+        <header
+          className="flex-none flex items-stretch gap-[clamp(14px,2.4vw,30px)] h-[56px] pl-[88px] pr-[clamp(16px,2.4vw,28px)] bg-ground border-b-[4px] border-double border-line"
+          data-tauri-drag-region
+        >
+          {/* The name in a cartouche, as on a title page. */}
+          <div className="flex items-center self-center gap-2 h-9 px-3 rounded-[2px] border-[1.5px] border-ink shadow-[inset_0_0_0_2px_var(--color-ground),inset_0_0_0_3px_var(--color-ink)] [&_svg]:size-5" data-tauri-drag-region>
             <DiscMark />
-            Một Việc
+            <span className="text-[18px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
+              Một Việc
+            </span>
           </div>
-          <nav className="grid gap-0.5" aria-label="Trang">
+          <nav className="flex items-stretch gap-[clamp(10px,1.8vw,22px)]" aria-label="Trang">
             {PAGES.map((p) => (
               <button
                 key={p.id}
                 aria-current={page === p.id ? "page" : undefined}
                 onClick={() => setPage(p.id)}
                 className={cn(
-                  "flex items-center gap-[11px] py-2 px-2.5 rounded-[9px] text-left text-ink-2 focus-visible:outline-offset-0",
-                  "[&_svg]:size-[18px] [&_svg]:flex-none [&_svg]:text-muted",
-                  page === p.id
-                    ? "bg-raised text-ink font-semibold shadow-soft [&_svg]:text-sun-strong"
-                    : "hover:bg-raised/55",
+                  "relative flex items-center gap-1.5 px-1 whitespace-nowrap text-ink-2 hover:text-ink focus-visible:outline-offset-[-4px]",
+                  page === p.id &&
+                    "text-ink font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-[4px] after:h-[3px] after:bg-ink",
                 )}
               >
-                {icon[p.id]}
                 {p.label}
                 {p.id === "thoughts" && thoughtCount > 0 && (
-                  <span className="ml-auto min-w-5 h-5 rounded-[10px] grid place-items-center text-[11.5px] font-bold bg-sun text-sun-ink tabular-nums">
+                  <span
+                    className="min-w-[19px] h-[19px] px-1 rounded-full grid place-items-center text-[12px] font-semibold bg-ink text-ground tabular-nums"
+                    aria-label={`${thoughtCount} ý đang chờ`}
+                  >
                     {thoughtCount}
                   </span>
                 )}
               </button>
             ))}
           </nav>
-          {focus.kind && page !== "now" && (
-            <button
-              className="grid mt-[18px] py-3 px-3.5 rounded-xl bg-night text-night-ink text-left shadow-card focus-visible:outline-offset-0"
-              onClick={() => (focus.kind === "break" ? setImmersed(true) : setPage("now"))}
-            >
-              <span className="text-small text-night-muted">
-                {focus.kind === "break" ? "Đang nghỉ" : focus.paused ? "Tạm dừng" : "Đang tập trung"}
-              </span>
-              <b
-                className={cn(
-                  "text-[26px] font-extrabold tracking-[-0.02em] tabular-nums leading-[1.2]",
-                  focus.kind === "break" ? "text-night-calm" : "text-sun",
-                )}
+          <div className="ml-auto flex items-center gap-[clamp(12px,1.8vw,22px)] min-w-0 text-small text-muted" data-tauri-drag-region>
+            {focus.kind && page !== "now" && (
+              <button
+                className="flex items-center gap-2 h-8 pl-2.5 pr-3 rounded-full border-[1.5px] border-ink text-ink whitespace-nowrap hover:bg-ink/6"
+                onClick={() => (focus.kind === "break" ? setImmersed(true) : setPage("now"))}
+                title={focus.kind === "break" ? "Mở màn nghỉ" : "Xem phiên"}
               >
-                {over ? `+${clock(focus.elapsed_secs - focus.planned_secs)}` : clock(focus.planned_secs - focus.elapsed_secs)}
-              </b>
-              <span className="text-small text-night-muted">{focus.kind === "break" ? "Mở màn nghỉ" : "Xem phiên"}</span>
-            </button>
-          )}
-          {update.available && (
-            <button
-              className="grid mt-auto mb-[18px] py-2.5 px-3 rounded-[10px] bg-sun-wash text-ink text-left font-bold text-small hover:bg-[color-mix(in_srgb,var(--color-sun)_30%,var(--color-sun-wash))]"
-              onClick={offerUpdate}
-            >
-              Có bản {update.latest}
-              <span className="font-normal text-ink-2">
-                {update.installing !== null ? "Đang cập nhật" : update.canInstall ? "Bấm để cập nhật" : "Xem cách cập nhật"}
+                <i
+                  className={cn(
+                    "size-2.5 rounded-full",
+                    focus.paused ? "bg-muted" : focus.kind === "break" ? "bg-calm" : "bg-sun-strong ring-[1.5px] ring-ink",
+                  )}
+                />
+                <b className="text-base font-semibold tabular-nums">
+                  {over ? `+${clock(focus.elapsed_secs - focus.planned_secs)}` : clock(focus.planned_secs - focus.elapsed_secs)}
+                </b>
+                <span className="max-[1100px]:hidden">
+                  {focus.kind === "break" ? "Đang nghỉ" : focus.paused ? "Tạm dừng" : "Đang tập trung"}
+                </span>
+              </button>
+            )}
+            {update.available && (
+              <button
+                className="h-8 px-3 rounded-full border-[1.5px] border-dashed border-ink text-ink font-semibold whitespace-nowrap hover:bg-ink/6"
+                onClick={offerUpdate}
+                title={update.installing !== null ? "Đang cập nhật" : update.canInstall ? "Bấm để cập nhật" : "Xem cách cập nhật"}
+              >
+                Có bản {update.latest}
+              </button>
+            )}
+            {day && (
+              <span className="flex items-center gap-2 whitespace-nowrap" title="Số phiên hôm nay trên mục tiêu">
+                <DayRing day={day} />
+                <span>
+                  <b className={headNumber}>
+                    {day.sessions_today}/{day.goal}
+                  </b>{" "}
+                  phiên
+                </span>
               </span>
-            </button>
-          )}
-          {day && (
-            <div
-              className={cn(
-                "grid grid-cols-[40px_1fr] gap-x-3 gap-y-1 items-center px-2 text-small text-muted",
-                // The update button above takes the free space instead.
-                !update.available && "mt-auto",
-              )}
-            >
-              <DayRing day={day} />
-              <div>
-                <strong className={railNumber}>
-                  {day.sessions_today}/{day.goal}
-                </strong>
-                phiên hôm nay
-              </div>
-              {points !== null && (
-                <div className="col-span-full mt-3.5 pt-3 border-t border-line">
-                  <strong className={railNumber}>{points}</strong>
-                  điểm
-                </div>
-              )}
-            </div>
-          )}
-        </aside>
-        <main className="overflow-y-auto pt-11 px-[clamp(28px,3.4vw,48px)] pb-10">
+            )}
+            {points !== null && (
+              <span className={cn("whitespace-nowrap", focus.kind && page !== "now" && "max-[980px]:hidden")}>
+                <b className={headNumber}>{points}</b> điểm
+              </span>
+            )}
+          </div>
+        </header>
+        <main className="flex-1 min-h-0 overflow-y-auto pt-10 short:pt-6 px-[clamp(28px,4.6vw,64px)] pb-12">
           {page === "now" && <NowPage />}
           {page === "tasks" && <TasksPage />}
           {page === "thoughts" && <ThoughtsPage />}
@@ -374,16 +336,14 @@ export function App() {
           <div
             key={t.id}
             className={cn(
-              "bg-night text-night-ink rounded-xl py-2.5 px-4 max-w-[32em] shadow-card animate-toast-in motion-reduce:[animation-duration:0.01s]",
-              t.win && "bg-calm text-white font-semibold",
-              // Light on the night screen so it stands out.
-              showImmersive && !t.win && "bg-night-ink text-[#191d2c]",
+              "bg-ink text-ground rounded-lg py-2.5 px-4 max-w-[32em] shadow-card animate-toast-in motion-reduce:[animation-duration:0.01s]",
+              t.win && "bg-calm font-semibold",
             )}
           >
             {t.text}
             {t.action && (
               <button
-                className="inline pointer-events-auto ml-3.5 font-bold text-sun rounded focus-visible:outline-offset-0"
+                className="inline pointer-events-auto ml-3.5 font-semibold underline decoration-[1.5px] underline-offset-[3px] rounded focus-visible:outline-offset-0"
                 onClick={() => {
                   t.action!.run();
                   setToasts((all) => all.filter((x) => x.id !== t.id));

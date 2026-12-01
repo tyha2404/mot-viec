@@ -9,8 +9,8 @@ import { useOnce } from "./hooks";
 import { cn } from "./ui";
 
 const actionBtn =
-  "size-[26px] rounded-full grid place-items-center text-[#c9cfe0] bg-white/7 hover:bg-white/16 hover:text-white " +
-  "transition-[background,color] duration-150 ease-[ease] focus-visible:outline-offset-0 [&_svg]:size-3";
+  "size-[26px] rounded-full grid place-items-center text-ink-2 bg-ground border-[1.5px] border-line hover:border-ink hover:text-ink " +
+  "transition-[border-color,color] duration-150 ease-[ease] focus-visible:outline-offset-0 [&_svg]:size-3";
 
 const IDLE: FocusStatus = { kind: null, task_id: null, task_title: "", planned_secs: 0, elapsed_secs: 0, paused: false };
 
@@ -77,12 +77,11 @@ export function Pill() {
   return (
     <div
       className={cn(
-        // Night colours whatever the system scheme.
-        "[--color-face:#161b2d] [--color-face-drained:#232a42] [--color-ink:#eef1f8] [--color-muted:#9aa2bb]",
-        "relative m-1 h-14 flex items-center gap-[9px] pl-2.5 pr-[9px] rounded-[28px] bg-[rgb(13_16_29/0.94)] text-ink cursor-grab",
+        // A slip of rag paper inside a printed double rule.
+        "relative m-1 h-14 flex items-center gap-[9px] pl-2.5 pr-[9px] rounded-[4px] bg-raised text-ink cursor-grab",
         // Inner ring only: an outer shadow would be clipped by the window edge
         // and show as a blurred rectangle around the pill.
-        "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
+        "shadow-[inset_0_0_0_1.5px_var(--color-ink),inset_0_0_0_3.5px_var(--color-raised),inset_0_0_0_4.5px_var(--color-ink)]",
         over &&
           "animate-pill-glow motion-reduce:animate-none motion-reduce:shadow-[inset_0_0_0_2px_rgb(242_160_7/0.9)]",
       )}
@@ -95,21 +94,21 @@ export function Pill() {
       <span className="flex-1 min-w-0 grid leading-[1.25]" data-tauri-drag-region>
         <b
           className={cn(
-            "pointer-events-none text-[17px] font-extrabold tracking-[-0.02em] tabular-nums text-white",
-            focus.paused && "text-muted text-[14px]",
+            "pointer-events-none text-[21px] font-semibold tabular-nums text-ink",
+            focus.paused && "text-muted text-[15px]",
           )}
           data-tauri-drag-region
         >
           {focus.paused ? `Tạm dừng ${digits}` : digits}
         </b>
         <span
-          className={cn("pointer-events-none text-[11.5px] text-muted truncate", over && "text-[#8fe0cf]")}
+          className={cn("pointer-events-none text-[13px] text-muted truncate", over && "text-calm")}
           data-tauri-drag-region
         >{over ? `Hết giờ dự tính. ${title}` : title}</span>
       </span>
       <span className="flex gap-[3px] flex-none">
         <button
-          className={cn(actionBtn, "bg-sun text-sun-ink hover:bg-[#f8b738] hover:text-sun-ink")}
+          className={cn(actionBtn, "bg-sun border-sun-ink text-sun-ink hover:bg-sun-strong hover:border-sun-ink hover:text-sun-ink")}
           onClick={done}           title={step ? "Xong bước này" : "Mở app để xong cả việc"}
           aria-label="Xong bước này"
         >
@@ -140,7 +139,7 @@ export function Pill() {
           </svg>
         </button>
         <button
-          className={cn(actionBtn, "size-5 self-center bg-transparent text-muted [&_svg]:size-2.5")}
+          className={cn(actionBtn, "size-5 self-center bg-transparent border-transparent text-muted hover:border-transparent [&_svg]:size-2.5")}
           onClick={() => run(api.hidePills)}
           title="Ẩn khung nổi. Hiện lại từ biểu tượng trên thanh menu."
           aria-label="Ẩn khung nổi"
@@ -152,7 +151,7 @@ export function Pill() {
       </span>
       {flash && (
         <span
-          className="absolute left-[22px] top-0.5 font-extrabold text-[13px] text-sun pointer-events-none animate-rise-slow"
+          className="absolute left-[22px] top-0.5 font-semibold text-[13px] text-tick pointer-events-none animate-rise-slow"
           key={flash.key}
         >
           {flash.text}

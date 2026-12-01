@@ -1,37 +1,21 @@
-// Full-window focus screen: night background, one glowing disc, the step in
-// front of you. Controls fade out after a few still seconds and come back on
-// any mouse move or key press.
+// Full-window focus screen: a blank notebook page with the disc and the step
+// in front of you. Controls fade out after a few still seconds and come back
+// on any mouse move or key press.
 import { useEffect, useRef, useState } from "react";
 import { api, errText, prettyShortcut } from "../api";
 import { useApp } from "../App";
 import { typing, useSession } from "../session";
 import { Disc, clock } from "./Disc";
-import { cn } from "../ui";
-
-// Night-screen controls: translucent white on the dark background instead of
-// the day-side raised look.
-const IM_BTN =
-  "h-10 px-3.5 rounded-[10px] border border-white/12 bg-white/6 text-ink text-base leading-none font-semibold " +
-  "transition-[background-color] duration-150 ease-[ease]";
-const IM_BTN_KIND = {
-  plain: "hover:bg-white/12",
-  primary:
-    "px-5 bg-sun border-transparent text-sun-ink font-bold shadow-[0_8px_26px_rgb(242_160_7/0.3)] hover:bg-[#f8b738]",
-  calm: "bg-[#1f9e88] border-transparent text-white font-bold",
-  quiet: "bg-transparent border-transparent text-muted hover:text-ink",
-};
-const imBtn = (kind: keyof typeof IM_BTN_KIND = "plain") => cn(IM_BTN, IM_BTN_KIND[kind]);
+import { btn, cn, paper } from "../ui";
 
 const STEP =
-  "max-w-[24em] mt-[2.4vh] mb-1.5 short:mt-[1.4vh] text-[length:clamp(20px,3.2vh,28px)] font-bold " +
-  "tracking-[-0.015em] leading-[1.3] text-balance";
-
-const KBD = "bg-white/6 border-white/14 text-muted";
+  "max-w-[24em] mt-[2.4vh] mb-1.5 short:mt-[1.4vh] text-[length:clamp(24px,3.6vh,32px)] font-semibold " +
+  "tracking-[-0.01em] leading-[1.3] text-balance wrap-anywhere";
 
 function Breath() {
   return (
-    <div className="flex items-center justify-center gap-3 mt-[2.4vh] text-[#8fe0cf] font-semibold" aria-hidden="true">
-      <i className="size-4 rounded-full bg-night-calm animate-breathe motion-reduce:animate-none" />
+    <div className="flex items-center justify-center gap-3 mt-[2.4vh] text-calm font-semibold" aria-hidden="true">
+      <i className="size-4 rounded-full bg-calm animate-breathe motion-reduce:animate-none" />
       <span className="grid min-w-[5.5em] text-left">
         <span className="[grid-area:1/1] animate-say-in motion-reduce:animate-none">Hít vào</span>
         <span className="[grid-area:1/1] animate-say-out motion-reduce:hidden">Thở ra</span>
@@ -57,9 +41,9 @@ function Jot() {
     }
   };
   return (
-    <div className="flex items-center gap-2.5 w-[min(540px,100%)] py-2.5 px-3.5 rounded-[14px] bg-white/5 border border-white/9 focus-within:border-white/25">
+    <div className="flex items-center gap-2.5 w-[min(540px,100%)] py-2 px-0.5 border-b-[1.5px] border-line focus-within:border-ink">
       <input
-        className="flex-1 appearance-none outline-none placeholder:text-muted"
+        className="flex-1 min-w-0 bg-transparent appearance-none outline-none placeholder:text-muted"
         value={text}
         placeholder="Nảy ra ý khác? Ghi vào đây, Enter để cất đi"
         onChange={(e) => setText(e.target.value)}
@@ -69,7 +53,7 @@ function Jot() {
         }}
         aria-label="Ghi nhanh ý nghĩ"
       />
-      {settings && <kbd className={KBD}>{prettyShortcut(settings.capture_shortcut)}</kbd>}
+      {settings && <kbd>{prettyShortcut(settings.capture_shortcut)}</kbd>}
     </div>
   );
 }
@@ -131,13 +115,9 @@ export function Immersive() {
   return (
     <div
       className={cn(
-        // The disc and dial colours switch to night values for this screen.
         "fixed inset-0 z-10 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden select-none text-ink",
-        "[--color-face:#161b2d] [--color-face-drained:#1d2338] [--color-ink:#eef1f8] [--color-muted:#8b93ad]",
+        paper,
         "animate-im-in motion-reduce:[animation-duration:0.01s]",
-        isBreak
-          ? "bg-[#08121a] bg-[image:radial-gradient(900px_620px_at_50%_34%,#11292b_0%,#08121a_70%)]"
-          : "bg-night bg-[image:radial-gradient(900px_620px_at_50%_34%,var(--color-night-2)_0%,var(--color-night)_70%)]",
       )}
       role="dialog"
       aria-label="Màn tập trung"
@@ -146,18 +126,15 @@ export function Immersive() {
         <span className="inline-flex items-center gap-2 text-muted" data-tauri-drag-region>
           <i
             className={cn(
-              "size-2 rounded-full bg-muted",
-              !focus.paused &&
-                (isBreak
-                  ? "bg-night-calm shadow-[0_0_0_4px_rgb(60_194_168/0.18)]"
-                  : "bg-sun shadow-[0_0_0_4px_rgb(242_160_7/0.18)]"),
+              "size-2.5 rounded-full bg-muted",
+              !focus.paused && (isBreak ? "bg-calm" : "bg-sun ring-[1.5px] ring-sun-ink"),
             )}
           />
           {kicker}
         </span>
         <button
           className={cn(
-            "px-3 py-1.5 rounded-lg text-muted hover:text-ink hover:bg-white/6 focus-visible:outline-offset-0",
+            "px-3 py-1.5 rounded-lg text-muted hover:text-ink hover:bg-ink/6 focus-visible:outline-offset-0",
             fade,
           )}
           onClick={() => {
@@ -174,10 +151,6 @@ export function Immersive() {
           className={cn(
             "relative flex-none aspect-square w-[min(40vh,380px)] short:w-[min(31vh,380px)]",
             "animate-disc-in motion-reduce:[animation-duration:0.01s]",
-            "before:content-[''] before:absolute before:-inset-[22%] before:rounded-full before:pointer-events-none",
-            isBreak
-              ? "before:bg-[image:radial-gradient(circle,rgb(60_194_168/0.28)_0%,transparent_62%)]"
-              : "before:bg-[image:radial-gradient(circle,rgb(242_160_7/0.32)_0%,transparent_62%)]",
           )}
         >
           {/* Inline on the baseline as before preflight: the line box's descender
@@ -191,7 +164,7 @@ export function Immersive() {
             size="100%"
           />
         </div>
-        <div className="mt-[2.6vh] short:mt-[1.6vh] text-[length:clamp(48px,9vh,76px)] short:text-[7.4vh] font-extrabold tracking-[-0.04em] tabular-nums leading-none text-white">{digits}</div>
+        <div className="mt-[2.6vh] short:mt-[1.6vh] text-[length:clamp(52px,9.6vh,84px)] short:text-[7.8vh] font-semibold tabular-nums leading-none text-ink">{digits}</div>
 
         {isBreak ? (
           <>
@@ -199,7 +172,7 @@ export function Immersive() {
             <h1 className={STEP}>Đứng dậy, uống nước, nhìn ra xa.</h1>
             {focus.task_title && <p className="text-muted max-w-[34em]">Lát nữa quay lại với: {focus.task_title}</p>}
             <div className={cn("flex flex-wrap justify-center gap-2.5 mt-[3.4vh] short:mt-[2vh]", fade)}>
-              <button className={imBtn("calm")} onClick={() => s.stop()}>
+              <button className={btn("calm")} onClick={() => s.stop()}>
                 Quay lại làm
               </button>
             </div>
@@ -223,38 +196,38 @@ export function Immersive() {
               </p>
             )}
             {over && (
-              <p className="mt-2.5 text-[#8fe0cf] max-w-[32em]">
+              <p className="mt-2.5 text-calm max-w-[32em]">
                 Hết giờ dự tính. Đang vào guồng thì cứ tiếp, {settings?.nudge_minutes ?? 15} phút nữa nhắc lại.
               </p>
             )}
             <div className={cn("flex flex-wrap justify-center gap-2.5 mt-[3.4vh] short:mt-[2vh]", fade)}>
               {s.step && (
-                <button className={imBtn("primary")} onClick={() => s.finishStep(s.step!)}>
+                <button className={btn("primary")} onClick={() => s.finishStep(s.step!)}>
                   Xong bước này
                 </button>
               )}
               {s.current && !s.step && (
-                <button className={imBtn("primary")} onClick={() => s.finishTask(s.current!)}>
+                <button className={btn("primary")} onClick={() => s.finishTask(s.current!)}>
                   Xong cả việc
                 </button>
               )}
               {over ? (
-                <button className={imBtn("calm")} onClick={() => s.stop(true)}>
+                <button className={btn("calm")} onClick={() => s.stop(true)}>
                   Nghỉ {s.breakMin} phút
                 </button>
               ) : focus.paused ? (
-                <button className={imBtn()} onClick={s.resume}>
+                <button className={btn()} onClick={s.resume}>
                   Tiếp tục
                 </button>
               ) : (
-                <button className={imBtn()} onClick={s.pause}>
+                <button className={btn()} onClick={s.pause}>
                   Tạm dừng
                 </button>
               )}
-              <button className={imBtn()} onClick={s.addTen}>
+              <button className={btn()} onClick={s.addTen}>
                 Thêm 10 phút
               </button>
-              <button className={imBtn("quiet")} onClick={() => s.stop()}>
+              <button className={btn("ghost")} onClick={() => s.stop()}>
                 Kết thúc phiên
               </button>
             </div>
@@ -266,7 +239,7 @@ export function Immersive() {
         <div className={cn("grid justify-items-center gap-2.5 px-6 pb-[22px] short:pb-3.5", fade)}>
           <Jot />
           <p className="text-small text-muted">
-            <kbd className={KBD}>Space</kbd> tạm dừng hoặc tiếp tục{s.step && <>, <kbd className={KBD}>Enter</kbd> xong bước</>}
+            <kbd>Space</kbd> tạm dừng hoặc tiếp tục{s.step && <>, <kbd>Enter</kbd> xong bước</>}
           </p>
         </div>
       )}

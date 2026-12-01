@@ -29,7 +29,7 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
   return (
     <dialog
       ref={ref}
-      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[14px] border-0 bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(11_14_25/0.35)]"
+      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[3px] border-[4px] border-double border-ink bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(31_43_91/0.3)]"
       aria-labelledby="update-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -42,14 +42,14 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
         if (pressedOutside.current && outside(e) && !busy) onClose();
       }}
     >
-      <h2 id="update-title" className="mb-1.5 text-big font-bold tracking-[-0.02em]">Có bản mới {update.latest}</h2>
+      <h2 id="update-title" className="mb-1.5 text-big font-semibold tracking-[-0.01em]">Có bản mới {update.latest}</h2>
       <p className="text-muted">
         Bạn đang dùng bản {APP_VERSION}. App sẽ tải bản mới, cài rồi tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên.
       </p>
 
       {update.notes && (
         <section aria-label="Có gì mới">
-          <h3 className="mt-[18px] mb-1.5 text-base font-bold">Có gì mới</h3>
+          <h3 className="mt-[18px] mb-1.5 text-base font-semibold">Có gì mới</h3>
           <ul className={updateNotes}>
             {update.notes
               .split("\n")

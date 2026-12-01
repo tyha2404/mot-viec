@@ -19,7 +19,7 @@ cargo test real_breakdown -- --ignored  # calls the real Claude CLI (spends quot
 
 Mock URL flags (parsed at the top of `src/mock.ts`): `page=now|tasks|thoughts|review|settings`,
 `focus=1`, `over=1`, `break=1`, `empty=1`, `bad=1`, `mini=1`, `noplan=1`, `sel=<id>`, `update=1`, `update=manual`,
-`linux=1` (renders as on Linux: `isMac` in `src/api.ts`).
+`linux=1` (renders as on Linux: `isMac` in `src/api.ts`), `full=1` (focus opens the full-window screen).
 
 ## Architecture
 
@@ -45,10 +45,10 @@ and returns for breaks. Closing `main` only hides it; the tray menu keeps the ap
 
 **Styling.** Tailwind v4 (`@tailwindcss/vite`), utilities in the markup; do not add CSS classes.
 `src/styles.css` holds only the `@theme` tokens (the app's own colours, type scale `text-small|base|mid|big|title`
-and shadows `shadow-soft|card`; stock Tailwind colours and sizes are switched off), the dark-mode overrides
+and shadow `shadow-card`; stock Tailwind colours and sizes are switched off), the dark-mode overrides
 of those tokens, base element rules and keyframes (`animate-*`), plus the `short:` variant (max-height 780px).
 Shared control looks live in `src/ui.tsx` as class strings: `btn("primary")`, `field`, `select`, `textarea`,
-`iconBtn`, `switchLabel`/`switchInput`, `check`, `link`, `fold`, `seg`/`segBtn`, `<Thinking />`. Combine with
+`iconBtn`, `switchLabel`/`switchInput`, `check`, `link`, `fold`, `seg`/`segBtn`, `mark` (vermilion, the one thing now), `paper` (the rag-paper page, from `--paper` in styles.css), `<Thinking />`. Combine with
 `cn()` (tailwind-merge configured for the custom scale) so the caller's classes win. In inline styles and
 SVG attributes use `var(--color-ink)` etc.
 
