@@ -206,7 +206,6 @@ pub fn run() {
             commands::open_main,
             commands::pill_mode,
             commands::hide_pills,
-            commands::pill_compact,
             update::check_update,
             update::install_update,
         ])

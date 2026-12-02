@@ -33,8 +33,8 @@ pub struct Settings {
     pub pill_enabled: bool,
     /// One pill on every screen instead of only the main one.
     pub pill_all_screens: bool,
-    /// Shrink the pill to the dial and the time; the buttons show on hover.
-    pub pill_compact: bool,
+    /// Fold the pill to the dial and the time while the pointer is away.
+    pub pill_fold: bool,
 }
 
 impl Default for Settings {
@@ -63,7 +63,7 @@ impl Default for Settings {
             focus_fullscreen: false,
             pill_enabled: true,
             pill_all_screens: true,
-            pill_compact: false,
+            pill_fold: true,
         }
     }
 }

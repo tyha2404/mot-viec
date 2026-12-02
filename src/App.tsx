@@ -251,8 +251,11 @@ export function App() {
                 onClick={() => setPage(p.id)}
                 className={cn(
                   "relative flex items-center gap-1.5 px-1 whitespace-nowrap text-ink-2 hover:text-ink focus-visible:outline-offset-[-4px]",
-                  page === p.id &&
-                    "text-ink font-semibold after:content-[''] after:absolute after:inset-x-0 after:-bottom-[4px] after:h-[3px] after:bg-ink",
+                  // The rule under the open tab draws out from its middle.
+                  "after:content-[''] after:absolute after:inset-x-0 after:-bottom-[4px] after:h-[3px] after:bg-ink",
+                  "after:scale-x-0 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                  "motion-reduce:after:transition-none",
+                  page === p.id && "text-ink font-semibold after:scale-x-100",
                 )}
               >
                 {p.label}
@@ -316,11 +319,14 @@ export function App() {
           </div>
         </header>
         <main className="flex-1 min-h-0 overflow-y-auto pt-10 short:pt-6 px-[clamp(28px,4.6vw,64px)] pb-12">
-          {page === "now" && <NowPage />}
-          {page === "tasks" && <TasksPage />}
-          {page === "thoughts" && <ThoughtsPage />}
-          {page === "review" && <ReviewPage />}
-          {page === "settings" && <SettingsPage />}
+          {/* Keyed by page so each one settles in as it opens. */}
+          <div key={page} className="animate-page-in motion-reduce:animate-none">
+            {page === "now" && <NowPage />}
+            {page === "tasks" && <TasksPage />}
+            {page === "thoughts" && <ThoughtsPage />}
+            {page === "review" && <ReviewPage />}
+            {page === "settings" && <SettingsPage />}
+          </div>
         </main>
       </div>
       {showImmersive && <Immersive />}

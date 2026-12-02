@@ -72,8 +72,8 @@ Chọn số phút (10, 15, 25, 45), hoặc kéo quanh đĩa để chỉnh. Bấm
 
 Mỗi phiên khung nằm ở góc phải trên màn hình, kéo đi đâu cũng được. Bấm ✓ khi xong một bước, khung chuyển sang
 bước kế. Không muốn thấy khung thì bấm ✕ để ẩn tới phiên sau (hiện lại bằng **Ẩn hoặc hiện khung nổi** trên
-thanh menu), hoặc tắt hẳn trong Cài đặt. Muốn khung gọn hơn thì bấm nút thu gọn: khung chỉ còn đồng hồ và giờ
-đếm ngược, rê chuột vào mới hiện các nút. Biểu tượng trên thanh menu cũng có **Xong bước này** và **Tạm dừng**. Hết giờ, app gửi một lời nhắc
+thanh menu), hoặc tắt hẳn trong Cài đặt. Khi không dùng tới, khung gọn lại chỉ còn đồng hồ và giờ
+đếm ngược; rê chuột vào thì tên việc và các nút trượt ra (tắt được trong Cài đặt). Biểu tượng trên thanh menu cũng có **Xong bước này** và **Tạm dừng**. Hết giờ, app gửi một lời nhắc
 nhẹ; đang vào guồng thì cứ làm tiếp.
 
 Học bằng sách giấy, hay muốn cả màn hình chỉ có đồng hồ? Bật **màn tập trung toàn cửa sổ** trong Cài đặt.

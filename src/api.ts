@@ -76,8 +76,8 @@ export type Settings = {
   focus_fullscreen: boolean;
   pill_enabled: boolean;
   pill_all_screens: boolean;
-  /** The pill shows only the dial and the time; the buttons show on hover. */
-  pill_compact: boolean;
+  /** The pill folds to the dial and the time while the pointer is away. */
+  pill_fold: boolean;
 };
 
 export type BlockerStatus = { helper_ready: boolean; sites_blocked: boolean };
@@ -129,8 +129,6 @@ export const api = {
   pillMode: () => call<void>("pill_mode"),
   /** Hides the floating pill until the next session. */
   hidePills: () => call<void>("hide_pills"),
-  /** Switches the floating pill between full and compact. */
-  pillCompact: (compact: boolean) => call<void>("pill_compact", { compact }),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   /** Downloads, installs and restarts the app; emits `update-progress`. */
   installUpdate: () => call<void>("install_update"),

@@ -5,7 +5,7 @@
 // &noplan=1 (nothing planned for today), &sel=<task id> (Tasks page selection),
 // &update=1 (a newer release is out), &update=manual (one is out but the updater
 // cannot install it, so Settings shows the install command), &full=1 (focus uses
-// the full-window screen instead of the pill), &compact=1 (the pill is compact).
+// the full-window screen instead of the pill), &nofold=1 (the pill never folds).
 import type { BlockedApp, Day, FocusStatus, NewStep, Review, Settings, Task, Thought } from "./api";
 
 const q = new URLSearchParams(location.search);
@@ -101,7 +101,7 @@ let settings: Settings = {
   focus_fullscreen: q.has("full"),
   pill_enabled: true,
   pill_all_screens: true,
-  pill_compact: q.has("compact"),
+  pill_fold: !q.has("nofold"),
 };
 
 let badDay = q.has("bad");
@@ -325,6 +325,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       return settings;
     case "save_settings":
       settings = a.settings;
+      emit("settings-changed", settings);
       return settings;
     case "running_apps":
       return [
@@ -342,10 +343,6 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "open_main":
     case "pill_mode":
     case "hide_pills":
-      return;
-    case "pill_compact":
-      settings = { ...settings, pill_compact: a.compact };
-      emit("settings-changed", settings);
       return;
     case "claude_version":
       return "2.1.332 (Claude Code)";

@@ -13,8 +13,9 @@ pub struct AppState {
     pub sites_blocked: Mutex<bool>,
     /// Pill window label to the screen it belongs to.
     pub pill_screens: Mutex<HashMap<String, String>>,
-    /// Compact pills opened by the pointer, to whether each grew leftwards.
-    pub pill_open: Mutex<HashMap<String, bool>>,
+    /// Pills unfolded by the pointer, to how far each was pushed left to fit
+    /// on its screen.
+    pub pill_open: Mutex<HashMap<String, i32>>,
 }
 
 pub const KV_SETTINGS: &str = "settings";

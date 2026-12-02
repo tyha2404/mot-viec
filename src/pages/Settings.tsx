@@ -418,11 +418,11 @@ export function SettingsPage() {
                 <input
                   className={switchInput}
                   type="checkbox"
-                  checked={s.pill_compact}
+                  checked={s.pill_fold}
                   disabled={!s.pill_enabled || s.focus_fullscreen}
-                  onChange={(e) => set({ pill_compact: e.target.checked })}
+                  onChange={(e) => set({ pill_fold: e.target.checked })}
                 />
-                Thu gọn: chỉ hiện đồng hồ, rê chuột vào mới hiện nút
+                Gọn lại khi không dùng: chỉ hiện đồng hồ, rê chuột vào mới hiện việc và nút
               </label>
               <label className={switchLabel}>
                 <input

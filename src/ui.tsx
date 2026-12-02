@@ -24,8 +24,8 @@ export function cn(...classes: ClassValue[]) {
 
 const BTN =
   "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[3px] border-[1.5px] border-line bg-ground text-ink " +
-  "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color] duration-150 " +
-  "enabled:hover:border-ink disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
+  "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color,translate] duration-150 " +
+  "enabled:active:translate-y-px enabled:hover:border-ink disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
 
 const BTN_KIND = {
   // Vermilion: only for the one thing to do next.
@@ -86,7 +86,8 @@ export const check =
   "transition-[border-color] duration-150 hover:border-tick checked:border-ink/65 " +
   "checked:after:content-[''] checked:after:absolute checked:after:left-[4px] checked:after:-top-[5px] " +
   "checked:after:w-[7px] checked:after:h-[15px] checked:after:border-solid checked:after:border-tick " +
-  "checked:after:border-0 checked:after:border-r-[2.5px] checked:after:border-b-[2.5px] checked:after:rounded-[1px] checked:after:rotate-[40deg]";
+  "checked:after:border-0 checked:after:border-r-[2.5px] checked:after:border-b-[2.5px] checked:after:rounded-[1px] checked:after:rotate-[40deg] " +
+  "checked:after:animate-tick-in motion-reduce:checked:after:animate-none";
 
 /** Underlined text button. Add `linkSmall` for the quiet variant. */
 export const link =

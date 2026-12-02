@@ -157,18 +157,6 @@ pub fn hide_pills(app: AppHandle) {
     windows::hide_pills(&app);
 }
 
-/// Switches the pill between full and compact (the dial and the time only).
-#[tauri::command]
-pub fn pill_compact(app: AppHandle, state: State<AppState>, compact: bool) -> R<()> {
-    let mut settings = state.settings.lock().unwrap().clone();
-    settings.pill_compact = compact;
-    store_settings(&app, &state, &settings)?;
-    if windows::pills_visible(&app) {
-        windows::show_pills(&app, false);
-    }
-    Ok(())
-}
-
 #[tauri::command]
 pub fn delete_task(state: State<AppState>, id: i64) -> R<()> {
     let db = state.db.lock().unwrap();
@@ -434,8 +422,7 @@ pub fn focus_stop(app: AppHandle, state: State<AppState>) -> R<StopResult> {
 
 // -- settings --------------------------------------------------------------
 
-/// Saves and applies settings, and tells every window (the pill can change
-/// them too).
+/// Saves and applies settings, and tells every window (the pill reads them).
 fn store_settings(app: &AppHandle, state: &AppState, settings: &Settings) -> R<()> {
     let json = serde_json::to_string(settings).map_err(|e| e.to_string())?;
     state.db.lock().unwrap().set_kv(KV_SETTINGS, &json)?;
