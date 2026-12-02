@@ -1,48 +1,18 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { useApp } from "../App";
 import { btn, cn, stack, updateBar, updateNotes } from "../ui";
 import { APP_VERSION, type Update } from "../update";
+import { Dialog } from "./Dialog";
 
 /** "A new version is out": what's new, then one click to download, install
- *  and restart. Esc or a click outside closes it, except while installing. */
+ *  and restart. */
 export function UpdateDialog({ update, onClose }: { update: Update; onClose: () => void }) {
   const { focus } = useApp();
-  const ref = useRef<HTMLDialogElement>(null);
-  const pressedOutside = useRef(false);
   const busy = update.installing !== null;
   const focusing = focus.kind === "focus";
   const pct = Math.round((update.installing ?? 0) * 100);
 
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-
-  // A press that starts inside the box and ends outside is not a backdrop click.
-  const outside = (e: { clientX: number; clientY: number; target: EventTarget }) => {
-    const d = ref.current;
-    if (!d || e.target !== d) return false;
-    const r = d.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-  };
-
   return (
-    <dialog
-      ref={ref}
-      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[3px] border-[4px] border-double border-ink bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(31_43_91/0.3)]"
-      aria-labelledby="update-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) onClose();
-      }}
-      onPointerDown={(e: PointerEvent) => {
-        pressedOutside.current = outside(e);
-      }}
-      onClick={(e: MouseEvent) => {
-        if (pressedOutside.current && outside(e) && !busy) onClose();
-      }}
-    >
-      <h2 id="update-title" className="mb-1.5 text-big font-semibold tracking-[-0.01em]">Có bản mới {update.latest}</h2>
+    <Dialog title={`Có bản mới ${update.latest}`} busy={busy} onClose={onClose}>
       <p className="text-muted">
         Bạn đang dùng bản {APP_VERSION}. App sẽ tải bản mới, cài rồi tự mở lại. Việc, điểm và cài đặt vẫn giữ nguyên.
       </p>
@@ -78,6 +48,6 @@ export function UpdateDialog({ update, onClose }: { update: Update; onClose: () 
           {busy ? "Đang cập nhật" : update.installError ? "Thử lại" : "Cập nhật và mở lại"}
         </button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

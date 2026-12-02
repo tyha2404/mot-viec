@@ -6,6 +6,7 @@ mod db;
 mod focus;
 mod settings;
 mod state;
+mod uninstall;
 mod update;
 mod windows;
 
@@ -208,6 +209,7 @@ pub fn run() {
             commands::hide_pills,
             update::check_update,
             update::install_update,
+            uninstall::uninstall_app,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

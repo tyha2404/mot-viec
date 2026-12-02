@@ -90,6 +90,12 @@ the `TAURI_SIGNING_PRIVATE_KEY` secret (`scripts/ci/sign-update.sh`) and writes 
 (`scripts/ci/latest-json.sh`). The archive name `Mot-Viec_<v>_macos-universal.tar.gz` is shared by those
 scripts and `scripts/install.sh`; change it everywhere at once.
 
+**Uninstall (`uninstall.rs`, `src/components/UninstallDialog.tsx`).** Settings → Tuỳ chọn khác → Gỡ cài đặt.
+`uninstall_app(keepData)` refuses during focus and in a dev build (no `.app` ancestor of the exe / not the
+installed `.deb`), removes the site-block helper and the app in one admin prompt when root is needed (always
+on Linux: `apt-get remove` via `pkexec`), then quits; without `keepData` a detached `sh` waits for the PID to
+exit and deletes every path named after the identifier (data, cache, WebKit, prefs).
+
 **Linux.** Built as a `.deb` on Ubuntu 22.04. Differences live behind `cfg(target_os)`: `blocker.rs`
 installs through `pkexec` (exit 126/127 = cancelled) with group `root` instead of `wheel`; `apps.rs`
 (hiding apps) is a no-op and Settings hides that option (`isMac`); `prefer_x11()` in `lib.rs` sets

@@ -9,6 +9,7 @@ import {
 } from "../api";
 import { useApp } from "../App";
 import { LoadError } from "../components/LoadError";
+import { UninstallDialog } from "../components/UninstallDialog";
 import {
   btn,
   updateBar,
@@ -172,6 +173,7 @@ export function SettingsPage() {
   const [claude, setClaude] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [uninstalling, setUninstalling] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
   const saveTimer = useRef<number | undefined>(undefined);
@@ -491,7 +493,23 @@ export function SettingsPage() {
             </div>
           </section>
         )}
+
+        <section className={SECTION}>
+          <div>
+            <h2 className={HEAD_TITLE}>Gỡ cài đặt</h2>
+            <p className={HEAD_TEXT}>Xoá Một Việc khỏi máy. Bạn chọn giữ hay xoá dữ liệu.</p>
+          </div>
+          <div className={BODY}>
+            <div className={cn(stack, NARROW)}>
+              <button className={btn("danger")} onClick={() => setUninstalling(true)}>
+                Gỡ Một Việc…
+              </button>
+            </div>
+          </div>
+        </section>
       </details>
+
+      {uninstalling && <UninstallDialog askPassword={!!blocker?.helper_ready} onClose={() => setUninstalling(false)} />}
     </div>
   );
 }

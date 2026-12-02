@@ -362,6 +362,12 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       }
       location.reload();
       return;
+    case "uninstall_app":
+      if (active?.kind === "focus") throw "Đang tập trung. Xong phiên rồi hãy gỡ.";
+      await wait(900);
+      throw a.keepData
+        ? "Bản thử trong trình duyệt không gỡ được. (Bản thật sẽ xoá app rồi thoát, giữ dữ liệu.)"
+        : "Bản thử trong trình duyệt không gỡ được. (Bản thật sẽ xoá app và dữ liệu rồi thoát.)";
   }
   throw new Error(`mock: unknown command ${cmd}`);
 }

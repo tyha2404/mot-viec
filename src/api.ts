@@ -132,6 +132,9 @@ export const api = {
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   /** Downloads, installs and restarts the app; emits `update-progress`. */
   installUpdate: () => call<void>("install_update"),
+  /** Deletes the app (and the data unless `keepData`), then quits. Returns
+   *  only on failure. */
+  uninstallApp: (keepData: boolean) => call<void>("uninstall_app", { keepData }),
 };
 
 /** Top-level tasks with their steps, in order. */

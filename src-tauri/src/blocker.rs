@@ -75,8 +75,9 @@ fn current_user() -> Result<String, String> {
 }
 
 /// Runs a shell command as root through the macOS admin password dialog.
+/// `fail` starts the error message ("Không cài được").
 #[cfg(target_os = "macos")]
-fn run_as_admin(shell: &str, prompt: &str) -> Result<(), String> {
+pub(crate) fn run_as_admin(shell: &str, prompt: &str, fail: &str) -> Result<(), String> {
     let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
     let script = format!(
         "do shell script \"{}\" with prompt \"{}\" with administrator privileges",
@@ -94,13 +95,13 @@ fn run_as_admin(shell: &str, prompt: &str) -> Result<(), String> {
     if err.contains("-128") {
         Err("Đã huỷ, chưa thay đổi gì.".into())
     } else {
-        Err(format!("Không cài được: {}", err.trim()))
+        Err(format!("{fail}: {}", err.trim()))
     }
 }
 
 /// Runs a shell command as root through polkit's password dialog.
 #[cfg(not(target_os = "macos"))]
-fn run_as_admin(shell: &str, _prompt: &str) -> Result<(), String> {
+pub(crate) fn run_as_admin(shell: &str, _prompt: &str, fail: &str) -> Result<(), String> {
     let out = match Command::new("pkexec").args(["/bin/sh", "-c", shell]).output() {
         Ok(o) => o,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -112,11 +113,11 @@ fn run_as_admin(shell: &str, _prompt: &str) -> Result<(), String> {
         Some(0) => Ok(()),
         // 126: the dialog was dismissed; 127: not authorised.
         Some(126) | Some(127) => Err("Đã huỷ, chưa thay đổi gì.".into()),
-        _ => Err(format!("Không cài được: {}", String::from_utf8_lossy(&out.stderr).trim())),
+        _ => Err(format!("{fail}: {}", String::from_utf8_lossy(&out.stderr).trim())),
     }
 }
 
-fn single_quoted(p: &std::path::Path) -> Result<String, String> {
+pub(crate) fn single_quoted(p: &std::path::Path) -> Result<String, String> {
     let s = p.to_string_lossy();
     if s.contains('\'') {
         return Err("Đường dẫn tạm có ký tự lạ.".into());
@@ -143,9 +144,21 @@ pub fn install() -> Result<(), String> {
     let result = run_as_admin(
         &shell,
         "Một Việc cần quyền quản trị một lần để chặn trang web khi bạn tập trung.",
+        "Không cài được",
     );
     let _ = std::fs::remove_dir_all(&dir);
     result
+}
+
+/// Shell lines that lift the site block and delete the helper and its
+/// sudoers rule; run as root.
+pub(crate) fn remove_shell() -> String {
+    format!("[ -x {HELPER} ] && {HELPER} off || true; /bin/rm -f {SUDOERS} {HELPER}")
+}
+
+/// True when the helper or its sudoers rule is on disk.
+pub(crate) fn installed() -> bool {
+    std::path::Path::new(HELPER).exists() || std::path::Path::new(SUDOERS).exists()
 }
 
 pub fn uninstall() -> Result<(), String> {
@@ -153,5 +166,6 @@ pub fn uninstall() -> Result<(), String> {
     run_as_admin(
         &format!("/bin/rm -f {SUDOERS} {HELPER}"),
         "Một Việc gỡ bộ chặn trang web.",
+        "Không gỡ được",
     )
 }
