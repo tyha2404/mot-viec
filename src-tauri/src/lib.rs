@@ -137,6 +137,7 @@ pub fn run() {
             });
 
             build_tray(&handle)?;
+            windows::watch_pill_hover(handle.clone());
             if let Err(e) = register_capture(&handle, &shortcut) {
                 eprintln!("{e}");
             }
@@ -205,6 +206,7 @@ pub fn run() {
             commands::open_main,
             commands::pill_mode,
             commands::hide_pills,
+            commands::pill_compact,
             update::check_update,
             update::install_update,
         ])

@@ -165,6 +165,7 @@ export function App() {
       on<FocusStatus>("focus-status", setFocus),
       on<string>("notice", (m) => toast(m)),
       on("data-changed", bump),
+      on<Settings>("settings-changed", setSettings),
       on<number>("step-done", (p) => celebrate(p)),
     ];
     return () => offs.forEach((f) => f());

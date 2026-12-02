@@ -414,6 +414,16 @@ export function SettingsPage() {
                 />
                 Trên mọi màn hình
               </label>
+              <label className={cn(switchLabel, "pl-[46px]")}>
+                <input
+                  className={switchInput}
+                  type="checkbox"
+                  checked={s.pill_compact}
+                  disabled={!s.pill_enabled || s.focus_fullscreen}
+                  onChange={(e) => set({ pill_compact: e.target.checked })}
+                />
+                Thu gọn: chỉ hiện đồng hồ, rê chuột vào mới hiện nút
+              </label>
               <label className={switchLabel}>
                 <input
                   className={switchInput}

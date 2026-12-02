@@ -34,6 +34,13 @@ export function on<T>(event: string, handler: (payload: T) => void): () => void 
   };
 }
 
+/** This window's label (`main`, `capture`, `pill-0`...). */
+export async function windowLabel(): Promise<string> {
+  if (!inTauri) return "pill-0";
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  return getCurrentWindow().label;
+}
+
 export async function hideThisWindow() {
   if (!inTauri) return;
   const { getCurrentWindow } = await import("@tauri-apps/api/window");
