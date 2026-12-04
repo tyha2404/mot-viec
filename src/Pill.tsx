@@ -20,7 +20,7 @@ const actionBtn =
 // shows it.
 const RULE =
   "after:content-[''] after:absolute after:inset-0 after:rounded-full after:pointer-events-none " +
-  "after:shadow-[inset_0_0_0_1.5px_var(--color-ink)]";
+  "after:shadow-[inset_0_0_0_1.5px_var(--color-line)]";
 
 type Hover = { label: string; open: boolean };
 
@@ -120,7 +120,7 @@ export function Pill() {
     <div
       key={shown}
       className={cn(
-        "relative m-1 ml-auto h-14 overflow-hidden rounded-full bg-raised text-ink cursor-grab",
+        "relative m-1 ml-auto h-14 overflow-hidden rounded-full bg-raised/95 backdrop-blur-md text-ink shadow-card cursor-grab",
         "transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
         "animate-pill-in motion-reduce:animate-none",
         folded ? "w-[132px]" : "w-[372px]",

@@ -123,7 +123,10 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
 
   return (
     <svg ref={ref} width={size} height={size} viewBox="0 0 200 200" {...dial}>
-      <circle cx={C} cy={C} r={97} fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth={1.8} />
+      <circle cx={C} cy={C} r={97} fill="var(--color-face)" stroke="var(--color-line)" strokeWidth={1.8} />
+      {numerals && (
+        <circle cx={C} cy={C} r={74.5} fill="none" stroke="var(--color-aqua)" strokeOpacity={0.45} strokeWidth={1.2} />
+      )}
       {numerals &&
         NUMERALS.map(([n, t]) => (
           <text
@@ -165,7 +168,8 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
         d={wedge(left / scale)}
         fill={fill}
         stroke="var(--color-ink)"
-        strokeWidth={1.7}
+        strokeOpacity={0.55}
+        strokeWidth={1.4}
         strokeLinejoin="round"
         opacity={paused ? 0.45 : 1}
       />
@@ -173,7 +177,7 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
         <path
           d={arc((over % 3600) / 3600, 90.5)}
           fill="none"
-          stroke="var(--color-calm)"
+          stroke="var(--color-aqua)"
           strokeWidth={5}
           strokeLinecap="round"
         />
@@ -193,9 +197,9 @@ export function clock(secs: number): string {
 export function DiscMark() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.5" fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth="1.5" />
-      <circle cx="10" cy="10" r="6.1" fill="var(--color-face-drained)" />
-      <path d="M10 10 L10 3.9 A6.1 6.1 0 1 1 4.2 11.88 Z" fill="var(--color-sun)" stroke="var(--color-ink)" strokeWidth="1.25" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="8.5" fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth="1.4" />
+      <circle cx="10" cy="10" r="6.1" fill="var(--color-aqua-soft)" />
+      <path d="M10 10 L10 3.9 A6.1 6.1 0 1 1 4.2 11.88 Z" fill="var(--color-sun)" stroke="var(--color-ink)" strokeOpacity="0.6" strokeWidth="1.1" strokeLinejoin="round" />
       <circle cx="10" cy="10" r="1.5" fill="var(--color-ink)" />
     </svg>
   );

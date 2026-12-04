@@ -87,8 +87,8 @@ function TopBar() {
           </button>
         )}
         {day.streak > 0 && (
-          <span className="inline-flex items-center gap-1.5 font-semibold" title="Số ngày liên tiếp có tập trung">
-            <svg className="size-4 fill-none stroke-ink stroke-[1.4] [stroke-linejoin:round]" viewBox="0 0 16 16" aria-hidden="true">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink" title="Số ngày liên tiếp có tập trung">
+            <svg className="size-4 fill-sun/15 stroke-sun stroke-[1.6] [stroke-linejoin:round]" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 1.5c.4 2.3 3.8 3.8 3.8 7.4A3.8 3.8 0 0 1 8 12.7a3.8 3.8 0 0 1-3.8-3.8c0-1.7.9-2.6 1.6-3.4.2 1 .8 1.7 1.5 1.9C7 5.6 7.2 3.3 8 1.5Z" />
             </svg>
             {day.streak} ngày liên tiếp
@@ -190,8 +190,8 @@ function MinuteStepper({ value, onChange }: { value: number; onChange: (m: numbe
 
 // content-box like the old `all: unset` button: the row reaches 8px past the column.
 const pickBtn = cn(
-  "flex justify-between gap-3 box-content w-full py-3 px-1 border-b border-line-soft font-semibold text-left",
-  "hover:bg-ink/4",
+  "flex justify-between gap-3 box-content w-full py-3 px-2 rounded-lg border-b border-line-soft font-semibold text-left transition-colors duration-150",
+  "hover:bg-calm-wash/55",
   plainFocus,
 );
 
@@ -217,10 +217,10 @@ function PickList({ tasks, onPick }: { tasks: TaskTree[]; onPick: (id: number) =
   );
 }
 
-// The next step, written as a numbered line between two dashed rules.
+// The next step, written as a numbered line between two rules.
 const nextStep = "flex gap-4 items-start py-4 mb-7 border-y border-line";
 const stepNo =
-  "flex-none grid place-items-center size-9 rounded-full border-[1.5px] border-ink text-base font-semibold tabular-nums";
+  "flex-none grid place-items-center size-9 rounded-full border-[1.5px] border-sun/55 bg-calm-wash/55 text-sun text-base font-semibold tabular-nums";
 const stepTitle = "text-mid font-semibold leading-[1.35]";
 const pickLabel = "mt-[34px] mb-1 text-muted";
 

@@ -33,7 +33,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[20px] border border-line bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(24_25_27/0.35)]"
+      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-[20px] border border-line bg-raised p-6 text-ink shadow-card backdrop:bg-[rgb(14_21_35/0.4)] backdrop:backdrop-blur-[2px]"
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();

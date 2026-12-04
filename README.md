@@ -18,7 +18,7 @@ App tập trung tối giản cho người ADHD trên **macOS** và **Ubuntu/Linu
 - **Ghi nhanh ý nghĩ** — Bấm phím tắt ở bất kỳ app nào để ghi lại ý vừa nảy ra rồi quay về việc ngay.
 - **Chặn xao nhãng** — Chặn trang web trong lúc tập trung (và tự ẩn app gây xao nhãng trên macOS).
 - **Nhìn lại không áp lực** — Điểm, chuỗi ngày và mục tiêu *Hôm nay khó khăn* (hạ xuống 1 phiên 10 phút).
-- **Riêng tư hoàn toàn** — Dữ liệu lưu cục bộ bằng SQLite trên máy bạn, hỗ trợ giao diện sáng/tối theo hệ thống.
+- **Riêng tư hoàn toàn** — Dữ liệu lưu cục bộ bằng SQLite trên máy bạn, giao diện Times New Roman trên nền giấy dịu mắt, hỗ trợ sáng/tối theo hệ thống.
 
 ## Cài đặt
 

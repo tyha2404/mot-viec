@@ -42,7 +42,7 @@ export function Capture() {
     });
 
   return (
-    <div className={cn("h-screen flex items-center gap-3 px-4 rounded-2xl border-[1.5px] border-ink [&>svg]:size-[22px] [&>svg]:flex-none", paper)}>
+    <div className={cn("h-screen flex items-center gap-3 px-4 rounded-2xl border-[1.5px] border-sun/45 shadow-card [&>svg]:size-[22px] [&>svg]:flex-none", paper)}>
       <DiscMark />
       <input
         ref={input}

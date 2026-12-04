@@ -450,7 +450,7 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
     <li
       className={cn(
         "group flex items-center gap-3 pl-3 pr-1 rounded-lg",
-        selected ? "bg-ink/7" : "hover:bg-ink/4",
+        selected ? "bg-calm-wash/75 shadow-[inset_3px_0_0_var(--color-sun)]" : "hover:bg-calm-wash/40",
       )}
       aria-current={selected ? "true" : undefined}
     >

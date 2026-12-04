@@ -1,7 +1,6 @@
-// Shared control looks as Tailwind class strings, in the style of an
-// eighteenth-century printed page: ink on rag paper, text boxes are lines you
-// write on, the one main action is printed in vermilion. Every button and text box is 40px tall. Combine with `cn` so a
-// caller's classes win over these.
+// Shared control looks as Tailwind class strings, in the 2026 × 2027
+// Cloud Dancer + Luminous Blue + Aqua Splash design system. Every button and
+// text box is 40px tall. Combine with `cn` so a caller's classes win over these.
 
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -23,17 +22,20 @@ export function cn(...classes: ClassValue[]) {
 }
 
 const BTN =
-  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] border border-line bg-raised text-ink " +
-  "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color,translate] duration-150 " +
-  "enabled:active:translate-y-px enabled:hover:border-ink disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
+  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[11px] border border-line bg-raised text-ink " +
+  "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color,box-shadow,translate] duration-150 " +
+  "enabled:active:translate-y-px enabled:hover:border-ink/60 enabled:hover:bg-raised disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
 
 const BTN_KIND = {
-  // Vermilion: only for the one thing to do next.
-  primary: "bg-sun border-sun text-sun-ink font-semibold enabled:hover:bg-sun-strong enabled:hover:border-sun-strong",
-  calm: "bg-calm border-calm text-ground font-semibold enabled:hover:border-calm enabled:hover:bg-calm/90",
-  ghost: "bg-transparent border-transparent enabled:hover:border-transparent text-ink-2 enabled:hover:bg-ink/6 enabled:hover:text-ink",
-  danger: "text-danger",
-  big: "h-12 px-5 text-mid",
+  // Luminous Blue (2027): reserved for the one primary action next.
+  primary:
+    "bg-sun border-sun text-sun-ink font-semibold shadow-[0_2px_10px_color-mix(in_srgb,var(--color-sun)_28%,transparent)] " +
+    "enabled:hover:bg-sun-strong enabled:hover:border-sun-strong enabled:hover:shadow-[0_4px_14px_color-mix(in_srgb,var(--color-sun)_34%,transparent)]",
+  // Aqua Splash / Sea-glass Teal: calm breaks & restorative actions.
+  calm: "bg-calm border-calm text-sun-ink font-semibold enabled:hover:border-calm enabled:hover:bg-calm/90",
+  ghost: "bg-transparent border-transparent enabled:hover:border-transparent text-ink-2 enabled:hover:bg-aqua/15 enabled:hover:text-ink",
+  danger: "text-danger enabled:hover:bg-danger/10",
+  big: "h-12 px-6 text-mid rounded-[13px]",
 };
 
 export type BtnKind = keyof typeof BTN_KIND;
@@ -76,14 +78,14 @@ export const switchLabel =
 
 export const switchInput =
   "relative flex-none w-9 h-[21px] m-0 rounded-full border-[1.5px] border-line bg-ground appearance-none cursor-pointer " +
-  "transition-colors duration-150 checked:bg-ink checked:border-ink disabled:cursor-default " +
+  "transition-colors duration-150 checked:bg-sun checked:border-sun disabled:cursor-default " +
   "after:content-[''] after:absolute after:top-[2.5px] after:left-[2.5px] after:size-[13px] after:rounded-full after:bg-muted " +
-  "after:transition-[transform,background-color] after:duration-150 checked:after:translate-x-[15px] checked:after:bg-ground";
+  "after:transition-[transform,background-color] after:duration-150 checked:after:translate-x-[15px] checked:after:bg-sun-ink";
 
-/** Square tick box, ticked in Prussian blue, the tick running a little past the box. */
+/** Square tick box, ticked in Aqua-Teal, the tick running a little past the box. */
 export const check =
-  "relative grid place-items-center flex-none size-[18px] m-0 rounded-[5px] border-[1.5px] border-ink/65 bg-raised appearance-none cursor-pointer " +
-  "transition-[border-color] duration-150 hover:border-tick checked:border-ink/65 " +
+  "relative grid place-items-center flex-none size-[18px] m-0 rounded-[5px] border-[1.5px] border-ink/55 bg-raised appearance-none cursor-pointer " +
+  "transition-[border-color,background-color] duration-150 hover:border-tick checked:border-tick checked:bg-calm-wash " +
   "checked:after:content-[''] checked:after:absolute checked:after:left-[4px] checked:after:-top-[5px] " +
   "checked:after:w-[7px] checked:after:h-[15px] checked:after:border-solid checked:after:border-tick " +
   "checked:after:border-0 checked:after:border-r-[2.5px] checked:after:border-b-[2.5px] checked:after:rounded-[1px] checked:after:rotate-[40deg] " +
@@ -104,11 +106,11 @@ export const fold =
   "[&>summary]:before:box-content [&>summary]:before:-rotate-45 [&>summary]:before:transition-transform [&>summary]:before:duration-150 " +
   "open:[&>summary]:before:rotate-45";
 
-/** A row of choices; the chosen one is circled in ink. Buttons use `segBtn`. */
-export const seg = "inline-flex items-center h-10 gap-1";
+/** A row of choices; the chosen one is highlighted in Aqua Splash. Buttons use `segBtn`. */
+export const seg = "inline-flex items-center h-10 gap-1.5";
 export const segBtn =
-  "inline-grid place-items-center min-w-10 h-10 px-2 rounded-full text-mid font-semibold tabular-nums text-muted " +
-  "hover:text-ink aria-checked:text-ink aria-checked:shadow-[inset_0_0_0_1.5px_var(--color-ink)]";
+  "inline-grid place-items-center min-w-10 h-9 px-3 rounded-full text-mid font-semibold tabular-nums text-muted transition-colors duration-150 " +
+  "hover:text-ink hover:bg-aqua/15 aria-checked:text-ink aria-checked:bg-calm-wash aria-checked:shadow-[inset_0_0_0_1.5px_var(--color-calm)]";
 
 /** Page title row (Việc, Ý nghĩ, Cài đặt). */
 export const pageHead = "flex items-baseline justify-between gap-4 mb-7 pb-3 border-b border-line";

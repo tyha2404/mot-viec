@@ -15,7 +15,7 @@ const STEP =
 function Breath() {
   return (
     <div className="flex items-center justify-center gap-3 mt-[2.4vh] text-calm font-semibold" aria-hidden="true">
-      <i className="size-4 rounded-full bg-calm animate-breathe motion-reduce:animate-none" />
+      <i className="size-4 rounded-full bg-aqua ring-4 ring-aqua/25 animate-breathe motion-reduce:animate-none" />
       <span className="grid min-w-[5.5em] text-left">
         <span className="[grid-area:1/1] animate-say-in motion-reduce:animate-none">Hít vào</span>
         <span className="[grid-area:1/1] animate-say-out motion-reduce:hidden">Thở ra</span>
@@ -135,7 +135,7 @@ export function Immersive() {
           <i
             className={cn(
               "size-2.5 rounded-full bg-muted",
-              !focus.paused && (isBreak ? "bg-calm" : "bg-sun ring-[1.5px] ring-sun-ink"),
+              !focus.paused && (isBreak ? "bg-aqua ring-2 ring-aqua/40" : "bg-sun ring-2 ring-aqua/55"),
             )}
           />
           {kicker}

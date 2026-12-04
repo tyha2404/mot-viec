@@ -65,7 +65,7 @@ export function ReviewPage() {
                   <span
                     className={cn(
                       "flex-none mt-[6px] size-2.5 rounded-full bg-tick",
-                      w.kind === "focus" && "bg-sun ring-[1.5px] ring-sun-ink",
+                      w.kind === "focus" && "bg-sun ring-2 ring-aqua/65",
                       w.kind === "task" && "mt-[4px] size-3.5 rounded-[3px]",
                     )}
                   />
@@ -98,8 +98,8 @@ export function ReviewPage() {
                   <span className="tabular-nums">{d.minutes || ""}</span>
                   <i
                     className={cn(
-                      "min-h-1 w-full rounded-t-[4px] border-[1.5px] border-b-0 border-ink/55 bg-face-drained",
-                      i === 6 && "bg-sun border-sun-ink",
+                      "min-h-1 w-full rounded-t-[5px] border-[1.5px] border-b-0 border-calm/45 bg-calm-wash transition-all",
+                      i === 6 && "bg-sun border-sun-strong",
                     )}
                     style={{ height: `${(d.minutes / max) * 100}%` }}
                   />

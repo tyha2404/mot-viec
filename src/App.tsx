@@ -71,7 +71,7 @@ function Burst({ burst }: { burst: BurstState }) {
         x: `${Math.cos(a) * d}px`,
         y: `${Math.sin(a) * d}px`,
         s: `${6 + Math.random() * (burst.big ? 12 : 7)}px`,
-        c: i % 3 === 0 ? "var(--color-tick)" : i % 3 === 1 ? "var(--color-ink)" : "var(--color-sun)",
+        c: i % 3 === 0 ? "var(--color-aqua)" : i % 3 === 1 ? "var(--color-sun)" : "var(--color-tick)",
       };
     });
   }, [burst]);
@@ -109,7 +109,7 @@ function DayRing({ day }: { day: Day }) {
           r={r}
           fill="none"
           strokeWidth="6"
-          stroke={i < day.sessions_today ? "var(--color-ink)" : "var(--color-line)"}
+          stroke={i < day.sessions_today ? "var(--color-sun)" : "var(--color-line)"}
           strokeDasharray={`${seg} ${len - seg}`}
           strokeDashoffset={-(i * (seg + gap)) + len / 4}
         />
@@ -242,15 +242,15 @@ export function App() {
         {/* The page header: the window's traffic lights sit at its left end. */}
         <header
           className={cn(
-            "flex-none flex items-stretch gap-[clamp(10px,2vw,28px)] h-[56px] pr-[clamp(14px,2.4vw,28px)] bg-ground border-b border-line",
+            "flex-none flex items-stretch gap-[clamp(10px,2vw,28px)] h-[58px] pr-[clamp(14px,2.4vw,28px)] bg-raised/85 backdrop-blur-md border-b border-line",
             isMac ? "pl-[88px]" : "pl-[clamp(14px,2.4vw,28px)]",
           )}
           data-tauri-drag-region
         >
           {/* Brand mark */}
-          <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-[10px] border border-line bg-raised [&_svg]:size-5" data-tauri-drag-region>
+          <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-[10px] border border-line bg-ground/75 [&_svg]:size-5" data-tauri-drag-region>
             <DiscMark />
-            <span className="text-[19px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
+            <span className="text-[19px] font-semibold tracking-[-0.01em] leading-none max-[1000px]:hidden" data-tauri-drag-region>
               Một Việc
             </span>
           </div>
@@ -261,9 +261,9 @@ export function App() {
                 aria-current={page === p.id ? "page" : undefined}
                 onClick={() => setPage(p.id)}
                 className={cn(
-                  "relative flex items-center gap-1.5 px-1 whitespace-nowrap text-ink-2 hover:text-ink focus-visible:outline-offset-[-4px]",
-                  // The rule under the open tab draws out from its middle.
-                  "after:content-[''] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ink",
+                  "relative flex items-center gap-1.5 px-1 whitespace-nowrap text-ink-2 hover:text-ink transition-colors duration-150 focus-visible:outline-offset-[-4px]",
+                  // The rule under the open tab draws out from its middle in Luminous Blue.
+                  "after:content-[''] after:absolute after:inset-x-0 after:-bottom-px after:h-[2.5px] after:rounded-full after:bg-sun",
                   "after:scale-x-0 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
                   "motion-reduce:after:transition-none",
                   page === p.id && "text-ink font-semibold after:scale-x-100",
@@ -272,7 +272,7 @@ export function App() {
                 {p.label}
                 {p.id === "thoughts" && thoughtCount > 0 && (
                   <span
-                    className="min-w-[19px] h-[19px] px-1 rounded-full grid place-items-center text-[12px] font-semibold bg-ink text-ground tabular-nums"
+                    className="min-w-[20px] h-[20px] px-1.5 rounded-full grid place-items-center text-[12px] font-semibold bg-calm-wash text-calm border border-aqua/60 tabular-nums"
                     aria-label={`${thoughtCount} ý đang chờ`}
                   >
                     {thoughtCount}
@@ -284,14 +284,14 @@ export function App() {
           <div className="ml-auto flex items-center gap-[clamp(12px,1.8vw,22px)] min-w-0 text-small text-muted" data-tauri-drag-region>
             {focus.kind && page !== "now" && (
               <button
-                className="flex items-center gap-2 h-8 pl-2.5 pr-3 rounded-full border-[1.5px] border-ink text-ink whitespace-nowrap hover:bg-ink/6"
+                className="flex items-center gap-2 h-8 pl-2.5 pr-3 rounded-full border-[1.5px] border-sun/45 bg-ground/80 text-ink whitespace-nowrap hover:border-sun hover:bg-calm-wash/50 transition-colors"
                 onClick={() => (focus.kind === "break" ? setImmersed(true) : setPage("now"))}
                 title={focus.kind === "break" ? "Mở màn nghỉ" : "Xem phiên"}
               >
                 <i
                   className={cn(
                     "size-2.5 rounded-full",
-                    focus.paused ? "bg-muted" : focus.kind === "break" ? "bg-calm" : "bg-sun-strong ring-[1.5px] ring-ink",
+                    focus.paused ? "bg-muted" : focus.kind === "break" ? "bg-calm ring-2 ring-aqua/50" : "bg-sun ring-2 ring-aqua/60",
                   )}
                 />
                 <b className="text-base font-semibold tabular-nums">
@@ -355,7 +355,7 @@ export function App() {
             key={t.id}
             className={cn(
               "bg-ink text-ground rounded-xl py-2.5 px-4 max-w-[32em] shadow-card animate-toast-in motion-reduce:[animation-duration:0.01s]",
-              t.win && "bg-calm font-semibold",
+              t.win && "bg-calm text-sun-ink font-semibold",
             )}
           >
             {t.text}

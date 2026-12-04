@@ -1,10 +1,11 @@
 /* Một Việc
-   An eighteenth-century printed almanac: rag paper with faint laid lines,
-   iron-gall ink, and the printer's second colour, vermilion, reserved for the
-   one thing you are doing now (the current task, the start button, the time
-   on the engraved dial). Prussian blue, new in that century, marks what is
-   done and the breaks. One typeface, a Garamond. Dark mode is the same page
-   by candlelight.
+   2026 × 2027 Design System:
+   - 2026 Pantone Color of the Year: Cloud Dancer (#F0EEE9) — airy, calm off-white canvas.
+   - 2027 Pantone Color of the Year: Aqua Splash (#85CED1) — luminous sea-glass aqua for renewal,
+     breaks, completion accents, and mental reset.
+   - 2027 WGSN × Coloro Color of the Year: Luminous Blue (#254EDB) — magnetic cobalt-lapis
+     for the one thing you are doing now (primary CTA, focus dial wedge, active indicators).
+   Dark mode shifts to Deep Lapis Night (#0E1523) lit by Luminous Blue & Aqua Splash.
 
    Styling is Tailwind utilities in the markup. This file only holds the design
    tokens (@theme), dark-mode overrides, base element rules and keyframes.
@@ -37,6 +38,8 @@
   --color-sun-strong: #9e2e18;
   --color-sun-ink: #faf9f6;
   /* Steel blue: what is done, and the breaks. */
+  --color-aqua: #245a82;
+  --color-aqua-soft: #e2e9ee;
   --color-tick: #245a82;
   --color-calm: #245a82;
   --color-calm-wash: #e2e9ee;
@@ -47,8 +50,8 @@
   /* Subtle margin rule (Ý nghĩ, Nhìn lại). */
   --color-margin: #cfa89b;
 
-  /* Unified Inter sans-serif across the entire UI. */
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Times New Roman serif across the entire UI. */
+  --font-sans: "Times New Roman", Times, "Liberation Serif", Georgia, serif;
 
   --text-small: 14px;
   --text-base: 17px;
@@ -215,6 +218,8 @@
     --color-sun: #e06d53;
     --color-sun-strong: #eb836b;
     --color-sun-ink: #18191b;
+    --color-aqua: #7db0d9;
+    --color-aqua-soft: #202c36;
     --color-tick: #7db0d9;
     --color-calm: #7db0d9;
     --color-calm-wash: #202c36;
@@ -223,6 +228,7 @@
     --color-danger: #f28b82;
     --color-focus-ring: #7db0d9;
     --color-margin: #6b4b44;
+    --paper: var(--paper-grain);
     --sh-card: 0 1px 3px rgb(0 0 0 / 0.28), 0 14px 34px rgb(0 0 0 / 0.38);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239a9891' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     color-scheme: dark;
