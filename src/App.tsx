@@ -250,7 +250,7 @@ export function App() {
           {/* Brand mark */}
           <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-[10px] border border-line bg-raised [&_svg]:size-5" data-tauri-drag-region>
             <DiscMark />
-            <span className="font-serif text-[19px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
+            <span className="text-[19px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
               Một Việc
             </span>
           </div>

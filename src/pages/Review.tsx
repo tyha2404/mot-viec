@@ -32,7 +32,7 @@ export function ReviewPage() {
   return (
     <>
       {/* Opens with a vermilion initial, as a chapter of an old book. */}
-      <h1 className="mb-3 max-w-[20em] font-serif text-[38px] font-semibold tracking-[-0.01em] leading-[1.15] text-balance first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:text-[96px] first-letter:leading-[0.78] first-letter:text-sun">{headline(r)}</h1>
+      <h1 className="mb-3 max-w-[20em] text-[38px] font-semibold tracking-[-0.01em] leading-[1.15] text-balance first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:text-[96px] first-letter:leading-[0.78] first-letter:text-sun">{headline(r)}</h1>
       <p className="mb-10 max-w-[40em] text-muted">
         {r.points_today > 0 && (
           <span className="font-semibold text-ink-2 tabular-nums">

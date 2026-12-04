@@ -47,9 +47,8 @@
   /* Subtle margin rule (Ý nghĩ, Nhìn lại). */
   --color-margin: #cfa89b;
 
-  /* Clean sans-serif for crisp UI readability; Garamond reserved for display headings (`font-serif`). */
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "EB Garamond Variable", "Iowan Old Style", Georgia, serif;
+  /* Unified Inter sans-serif across the entire UI. */
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --text-small: 14px;
   --text-base: 17px;
@@ -242,9 +241,6 @@
     color: var(--color-ink);
     font-size: var(--text-base);
     line-height: 1.5;
-    /* Lining figures everywhere: Garamond's default old-style figures rise and
-       fall, which reads as a second typeface next to the clock digits. */
-    font-feature-settings: "lnum" 1;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     -webkit-user-select: none;

@@ -302,7 +302,7 @@ export function NowPage() {
       <>
         <TopBar />
         <section className="max-w-[34em] mt-6">
-          <h1 className="font-serif text-[48px] leading-[1.1] font-semibold tracking-[-0.01em] mb-3 text-balance">Làm gì tiếp?</h1>
+          <h1 className="text-[48px] leading-[1.1] font-semibold tracking-[-0.01em] mb-3 text-balance">Làm gì tiếp?</h1>
           <p className="text-muted">Chọn một việc thôi. Những việc khác cứ để đó.</p>
           <form
             className={cn(addRow, "mt-6")}
@@ -360,7 +360,7 @@ export function NowPage() {
       >
         <div className="min-w-0 max-w-[32em]">
           <p className={kicker}>Việc tiếp theo</p>
-          <h1 className="font-serif text-[length:clamp(32px,3.5vw,48px)] leading-[1.15] font-semibold tracking-[-0.01em] mb-5 text-balance wrap-anywhere">
+          <h1 className="text-[length:clamp(32px,3.5vw,48px)] leading-[1.15] font-semibold tracking-[-0.01em] mb-5 text-balance wrap-anywhere">
             <span className={mark}>{cur.title}</span>
           </h1>
           <Progress task={cur} redo={() => ai.split(cur.id, true)} busy={ai.busy === cur.id} />

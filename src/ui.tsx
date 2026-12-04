@@ -112,7 +112,7 @@ export const segBtn =
 
 /** Page title row (Việc, Ý nghĩ, Cài đặt). */
 export const pageHead = "flex items-baseline justify-between gap-4 mb-7 pb-3 border-b border-line";
-export const pageTitle = "m-0 font-serif text-title font-semibold tracking-[-0.01em] leading-[1.1]";
+export const pageTitle = "m-0 text-title font-semibold tracking-[-0.01em] leading-[1.1]";
 
 /** Text printed in the second colour, vermilion: the one thing now.
  *  Use on a `<span>` inside the text. */
