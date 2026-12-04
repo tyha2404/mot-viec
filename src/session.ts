@@ -163,8 +163,10 @@ export function useBreakdown() {
   return { busy, split, clearAll };
 }
 
-/** Typing in a field should never trigger page shortcuts. */
+/** Typing in a field or focusing an interactive control should never trigger page shortcuts. */
 export function typing(e: KeyboardEvent): boolean {
   const t = e.target as HTMLElement | null;
-  return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+  if (!t) return false;
+  if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable) return true;
+  return !!t.closest("button, a, summary, [role='button'], [role='radio'], [role='switch']");
 }

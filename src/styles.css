@@ -23,31 +23,33 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Paper and ink. `ground` is the page, `raised` a slip of paper laid on it. */
-  --color-ground: #f4ecd8;
-  --color-raised: #fbf6e9;
-  --color-ink: #2a2119;
-  --color-ink-2: #46392b;
-  --color-muted: #6f5f4b;
-  --color-line: #c5b597;
-  --color-line-soft: #e0d4bb;
-  /* Vermilion, the printer's red. `sun-ink` is the paper-coloured type on it. */
-  --color-sun: #a8321e;
-  --color-sun-strong: #8c2615;
-  --color-sun-ink: #fbf6e9;
-  /* Prussian blue: what is done, and the breaks. */
-  --color-tick: #1f4a6e;
-  --color-calm: #1f4a6e;
-  --color-calm-wash: #dce3e6;
-  --color-face: #fbf6e9;
-  --color-face-drained: #e8dcc3;
-  --color-danger: #7a2414;
-  --color-focus-ring: #1f4a6e;
-  /* The faded red rule of a ledger's margin (Ý nghĩ, Nhìn lại). */
-  --color-margin: #c39784;
+  /* Cloud Dancer (PANTONE 11-4201) palette: modern, airy, high-contrast neutral.
+     `ground` is Cloud Dancer (#f0eee9), `raised` is a crisp elevated surface. */
+  --color-ground: #f0eee9;
+  --color-raised: #faf9f6;
+  --color-ink: #1e2022;
+  --color-ink-2: #3a3d40;
+  --color-muted: #63666a;
+  --color-line: #c8c5be;
+  --color-line-soft: #e3e0d9;
+  /* Modern vermilion/terracotta accent for the primary action. */
+  --color-sun: #c24127;
+  --color-sun-strong: #9e2e18;
+  --color-sun-ink: #faf9f6;
+  /* Steel blue: what is done, and the breaks. */
+  --color-tick: #245a82;
+  --color-calm: #245a82;
+  --color-calm-wash: #e2e9ee;
+  --color-face: #faf9f6;
+  --color-face-drained: #e5e2dc;
+  --color-danger: #b3261e;
+  --color-focus-ring: #245a82;
+  /* Subtle margin rule (Ý nghĩ, Nhìn lại). */
+  --color-margin: #cfa89b;
 
-  /* The one typeface. The token keeps Tailwind's default name. */
-  --font-sans: "EB Garamond Variable", "Iowan Old Style", Georgia, serif;
+  /* Clean sans-serif for crisp UI readability; Garamond reserved for display headings (`font-serif`). */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "EB Garamond Variable", "Iowan Old Style", Georgia, serif;
 
   --text-small: 14px;
   --text-base: 17px;
@@ -192,42 +194,38 @@
 @custom-variant short (@media (max-height: 780px));
 
 :root {
-  /* The rag-paper page (ui.tsx `paper`): grain, faint laid lines and the
-     wider chain lines of the paper mould. */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  --paper:
-    var(--paper-grain),
-    linear-gradient(to right, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 2.5%, transparent) 1px, transparent 1px);
-  --paper-size: 180px 180px, 96px 100%, 100% 4px;
+  /* Clean Cloud Dancer surface with an ultra-subtle matte grain. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.025 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper: var(--paper-grain);
+  --paper-size: 180px 180px;
   /* Dropdown chevron (ui.tsx `select`). */
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236f5f4b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-  --sh-card: 0 1px 2px rgb(42 33 25 / 0.1), 0 12px 32px rgb(42 33 25 / 0.14);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2363666a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  --sh-card: 0 1px 3px rgb(30 32 34 / 0.06), 0 12px 30px rgb(30 32 34 / 0.1);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ground: #1d1812;
-    --color-raised: #262019;
-    --color-ink: #efe4cb;
-    --color-ink-2: #d9cba9;
-    --color-muted: #ab9a7c;
-    --color-line: #4d4232;
-    --color-line-soft: #372e23;
-    --color-sun: #e2734f;
-    --color-sun-strong: #ee8a69;
-    --color-sun-ink: #1d1812;
-    --color-tick: #8db3d6;
-    --color-calm: #8db3d6;
-    --color-calm-wash: #1f2c37;
-    --color-face: #1d1812;
-    --color-face-drained: #2f281e;
-    --color-danger: #f0937a;
-    --color-focus-ring: #8db3d6;
-    --color-margin: #6e4436;
-    --sh-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px rgb(0 0 0 / 0.35);
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8977a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    --color-ground: #18191b;
+    --color-raised: #222427;
+    --color-ink: #f0eee9;
+    --color-ink-2: #d4d1ca;
+    --color-muted: #9a9891;
+    --color-line: #434549;
+    --color-line-soft: #2e3033;
+    --color-sun: #e06d53;
+    --color-sun-strong: #eb836b;
+    --color-sun-ink: #18191b;
+    --color-tick: #7db0d9;
+    --color-calm: #7db0d9;
+    --color-calm-wash: #202c36;
+    --color-face: #1d1f22;
+    --color-face-drained: #2b2e33;
+    --color-danger: #f28b82;
+    --color-focus-ring: #7db0d9;
+    --color-margin: #6b4b44;
+    --sh-card: 0 1px 3px rgb(0 0 0 / 0.28), 0 14px 34px rgb(0 0 0 / 0.38);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239a9891' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
 }

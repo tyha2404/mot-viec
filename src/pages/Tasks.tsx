@@ -120,6 +120,26 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
       if (p > 0) celebrate(p);
     }));
 
+  const deleteWithUndo = () =>
+    once(() =>
+      attempt(async () => {
+        const snapshot = { title: step.title, parentId: step.parent_id, minutes: step.minutes, done: !!step.done_at };
+        await api.deleteTask(step.id);
+        toast("Đã xoá bước.", false, {
+          label: "Hoàn tác",
+          run: async () => {
+            try {
+              const restored = await api.addTask(snapshot.title, snapshot.parentId, snapshot.minutes);
+              if (snapshot.done) await api.setDone(restored.id, true);
+              onChange();
+            } catch (e) {
+              toast(errText(e));
+            }
+          },
+        });
+      }),
+    );
+
   return (
     <li className="group relative flex items-start gap-3 py-[9px] border-b border-line">
       {template ? (
@@ -158,14 +178,14 @@ function StepRow({ step, template = false, onChange }: { step: Task; template?: 
       />
       {/* Move and delete appear over the row on hover, so they take no width
           from the step name the rest of the time. */}
-      <span className="absolute right-0 top-1/2 -translate-y-1/2 flex pl-7 bg-[linear-gradient(to_right,transparent,var(--color-ground)_26px)] opacity-0 pointer-events-none transition-opacity duration-[120ms] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
+      <span className="absolute right-0 top-1/2 -translate-y-1/2 flex pl-7 bg-[linear-gradient(to_right,transparent,var(--color-ground)_26px)] opacity-40 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-within:opacity-100">
         <button className={iconBtn} title="Lên" aria-label="Chuyển lên" onClick={act(() => api.moveTask(step.id, -1))}>
           <Up />
         </button>
         <button className={iconBtn} title="Xuống" aria-label="Chuyển xuống" onClick={act(() => api.moveTask(step.id, 1))}>
           <Down />
         </button>
-        <button className={iconBtn} title="Xoá bước" aria-label="Xoá bước" onClick={act(() => api.deleteTask(step.id))}>
+        <button className={iconBtn} title="Xoá bước" aria-label="Xoá bước" onClick={deleteWithUndo}>
           <Cross />
         </button>
       </span>
@@ -342,7 +362,7 @@ function Detail({ task, isCurrent, related, onChange }: DetailProps) {
       )}
 
       {repeatDraft !== null && (
-        <div className={cn(repeatPanel, "mt-[26px] mb-0 p-[18px] border-[1.5px] border-dashed border-line rounded-[3px] bg-ground")}>
+        <div className={cn(repeatPanel, "mt-[26px] mb-0 p-[18px] border border-dashed border-line rounded-lg bg-raised")}>
           <p className="max-w-[60ch]">Lặp lại vào</p>
           <div className={repeatLine}>
             <RepeatPicker mask={repeatDraft} onChange={setRepeatDraft} />
@@ -429,7 +449,7 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
   return (
     <li
       className={cn(
-        "group flex items-center gap-3 pl-3 pr-1 rounded-[3px]",
+        "group flex items-center gap-3 pl-3 pr-1 rounded-lg",
         selected ? "bg-ink/7" : "hover:bg-ink/4",
       )}
       aria-current={selected ? "true" : undefined}
@@ -480,8 +500,8 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
         <button
           className={cn(
             iconBtn,
-            "flex-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
-            planned && "text-ink",
+            "flex-none opacity-40 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100",
+            planned && "opacity-100 text-ink",
           )}
           aria-pressed={planned}
           title={planned ? "Bỏ khỏi hôm nay" : "Đưa vào hôm nay"}
@@ -495,10 +515,10 @@ function TaskItem({ t, selected, current, onPick, onChange }: ItemProps) {
   );
 }
 
-function Fold({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+function Fold({ title, count, open, children }: { title: string; count: number; open?: boolean; children: ReactNode }) {
   if (count === 0) return null;
   return (
-    <details className={fold}>
+    <details className={fold} open={open || undefined}>
       <summary className="px-3 py-2 font-semibold">
         {title}
         <span className="ml-auto text-small font-normal tabular-nums">{count}</span>
@@ -512,12 +532,17 @@ export function TasksPage() {
   const { version, bump, selected, setSelected, day, toast } = useApp();
   const { data: tasks, error: loadError } = useLoad(() => api.listTasks(), [version]);
   const [title, setTitle] = useState("");
+  const [query, setQuery] = useState("");
   const once = useOnce();
 
   const d0 = todayIso();
+  const q = query.trim().toLowerCase();
+  const matches = (t: TaskTree) =>
+    !q || t.title.toLowerCase().includes(q) || t.steps.some((s) => s.title.toLowerCase().includes(q));
   const trees = tree(tasks ?? []);
-  const templates = trees.filter((t) => t.repeat !== null);
-  const work = trees.filter((t) => t.repeat === null);
+  const filtered = trees.filter(matches);
+  const templates = filtered.filter((t) => t.repeat !== null);
+  const work = filtered.filter((t) => t.repeat === null);
   const todayAll = work.filter((t) => t.plan_date === d0);
   const todayOpen = todayAll.filter((t) => !t.done_at);
   const todayDone = todayAll.filter((t) => t.done_at);
@@ -593,6 +618,26 @@ export function TasksPage() {
             onKeyDown={(e) => e.key === "Enter" && add()}
             aria-label="Thêm việc cho hôm nay"
           />
+          {trees.length > 3 && (
+            <div className="relative">
+              <input
+                className={cn(field, "h-8 text-small pr-7")}
+                value={query}
+                placeholder="Tìm nhanh việc…"
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Tìm nhanh việc"
+              />
+              {query && (
+                <button
+                  className={cn(iconBtn, "absolute right-0 top-1/2 -translate-y-1/2 size-6")}
+                  onClick={() => setQuery("")}
+                  aria-label="Xoá tìm kiếm"
+                >
+                  <Cross />
+                </button>
+              )}
+            </div>
+          )}
 
           <section>
             <header className="flex flex-wrap items-baseline justify-between gap-2.5 px-3 mb-1">
@@ -606,7 +651,7 @@ export function TasksPage() {
             {todayAll.length === 0 && <p className={cn(muted, "mx-3 mt-0.5 mb-2.5 leading-[1.5]")}>Việc bạn thêm ở trên sẽ vào đây.</p>}
             {todayAll.length > 0 && <ul className={taskList}>{[...todayOpen, ...todayDone].map(item)}</ul>}
             {!!day?.leftovers && (
-              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-3 py-2.5 px-3 rounded-[3px] border-[1.5px] border-dashed border-line bg-ground text-small">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-3 py-2.5 px-3 rounded-lg border border-dashed border-line bg-raised text-small">
                 Còn {day.leftovers} việc của hôm trước chưa xong.
                 <button className={linkSmall} onClick={pullLeftovers}>
                   Đưa vào hôm nay
@@ -615,14 +660,14 @@ export function TasksPage() {
             )}
           </section>
 
-          <div className="grid gap-1 pt-3 border-t-[3px] border-double border-line">
-            <Fold title="Để sau" count={later.length}>
+          <div className="grid gap-1 pt-3 border-t border-line">
+            <Fold title="Để sau" count={later.length} open={!!q}>
               {later.map(item)}
             </Fold>
-            <Fold title="Lặp lại" count={templates.length}>
+            <Fold title="Lặp lại" count={templates.length} open={!!q}>
               {templates.map(item)}
             </Fold>
-            <Fold title="Đã xong gần đây" count={done.length}>
+            <Fold title="Đã xong gần đây" count={done.length} open={!!q}>
               {done.map(item)}
             </Fold>
           </div>

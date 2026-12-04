@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errText, type TaskTree } from "../api";
 import { useApp } from "../App";
 import { Disc, clock } from "../components/Disc";
@@ -45,7 +45,7 @@ function greeting(): string {
 }
 
 const nowTop =
-  "flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5 mb-10 short:pb-3 short:mb-6 border-b-[3px] border-double border-line";
+  "flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5 mb-10 short:pb-3 short:mb-6 border-b border-line";
 
 function TopBar() {
   const { day, bump, toast, go } = useApp();
@@ -106,13 +106,14 @@ function TopBar() {
 function Progress({ task, redo, busy }: { task: TaskTree; redo: () => void; busy: boolean }) {
   if (task.steps.length === 0) return null;
   const done = task.steps.filter((s) => s.done_at).length;
+  const remainingMins = task.steps.filter((s) => !s.done_at).reduce((n, s) => n + (s.minutes ?? 0), 0);
   return (
     <div className="flex flex-wrap items-center gap-1.5 mb-7" aria-label={`Đã xong ${done} trên ${task.steps.length} bước`}>
       {task.steps.map((s) => (
         <i key={s.id} className={cn("size-3 rounded-[3px] border-[1.5px] border-ink/60", s.done_at && "bg-tick border-tick")} />
       ))}
       <span className="ml-2.5 text-small text-muted tabular-nums">
-        {done}/{task.steps.length} bước
+        {done}/{task.steps.length} bước{remainingMins > 0 ? ` • Khoảng ${remainingMins} phút` : ""}
       </span>
       <button className={cn(linkSmall, "ml-3")} disabled={busy} onClick={redo} title="Giữ các bước đã xong, chia lại phần còn lại">
         {busy ? "Đang chia lại…" : "Chia lại"}
@@ -230,21 +231,32 @@ export function NowPage() {
   const [minutes, setMinutes] = useState<number | null>(lastMinutes);
   const [newTitle, setNewTitle] = useState("");
 
-  // A hard day suggests its own short session; otherwise keep what you used last.
-  const chosen = (day?.bad_day ? null : minutes) ?? day?.focus_minutes ?? 25;
+  // A hard day suggests its own short session when toggled on, while still allowing manual adjustments.
+  const prevBadDay = useRef(day?.bad_day);
+  useEffect(() => {
+    if (day && day.bad_day !== prevBadDay.current) {
+      prevBadDay.current = day.bad_day;
+      setMinutes(day.bad_day ? null : lastMinutes());
+    }
+  }, [day?.bad_day]);
+
+  const chosen = minutes ?? day?.focus_minutes ?? 25;
   const canStart = !!s.current && !focus.kind;
 
   // Space starts the session from anywhere on the page.
+  const startRef = useRef({ canStart, chosen, start: s.start });
+  startRef.current = { canStart, chosen, start: s.start };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space" && canStart && !typing(e)) {
+      const st = startRef.current;
+      if (e.code === "Space" && st.canStart && !typing(e)) {
         e.preventDefault();
-        s.start(chosen);
+        st.start(st.chosen);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   if (!s.loaded || !day) return s.loadError ? <LoadError text={s.loadError} retry={bump} /> : null;
 
@@ -260,7 +272,7 @@ export function NowPage() {
     return (
       <>
         <TopBar />
-        <section className="flex flex-wrap items-center gap-[22px] py-5 px-6 rounded-[3px] border-[4px] border-double border-ink bg-raised max-w-[46em]">
+        <section className="flex flex-wrap items-center gap-[22px] py-5 px-6 rounded-xl border border-line bg-raised shadow-card max-w-[46em]">
           <Disc kind={focus.kind} plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={92} />
           <div className="flex-1 min-w-[12em]">
             <p className="text-muted mb-0.5">{focus.kind === "break" ? "Đang nghỉ" : "Đang tập trung"}</p>
@@ -290,7 +302,7 @@ export function NowPage() {
       <>
         <TopBar />
         <section className="max-w-[34em] mt-6">
-          <h1 className="text-[48px] leading-[1.1] font-semibold tracking-[-0.01em] mb-3 text-balance">Làm gì tiếp?</h1>
+          <h1 className="font-serif text-[48px] leading-[1.1] font-semibold tracking-[-0.01em] mb-3 text-balance">Làm gì tiếp?</h1>
           <p className="text-muted">Chọn một việc thôi. Những việc khác cứ để đó.</p>
           <form
             className={cn(addRow, "mt-6")}
@@ -348,7 +360,7 @@ export function NowPage() {
       >
         <div className="min-w-0 max-w-[32em]">
           <p className={kicker}>Việc tiếp theo</p>
-          <h1 className="text-[length:clamp(32px,3.5vw,48px)] leading-[1.15] font-semibold tracking-[-0.01em] mb-5 text-balance wrap-anywhere">
+          <h1 className="font-serif text-[length:clamp(32px,3.5vw,48px)] leading-[1.15] font-semibold tracking-[-0.01em] mb-5 text-balance wrap-anywhere">
             <span className={mark}>{cur.title}</span>
           </h1>
           <Progress task={cur} redo={() => ai.split(cur.id, true)} busy={ai.busy === cur.id} />
@@ -379,7 +391,7 @@ export function NowPage() {
               </div>
             </div>
           ) : (
-            <div className={cn(nextStep, "px-5 rounded-[3px] border-[1.5px] border-dashed bg-ground")}>
+            <div className={cn(nextStep, "px-5 rounded-lg border border-dashed bg-raised")}>
               <div>
                 <p className={stepTitle}>Thấy khó bắt đầu?</p>
                 <p className="text-small text-muted">Chia thành vài bước nhỏ, bước đầu chỉ mất vài phút. Hoặc cứ bắt đầu luôn.</p>
@@ -400,7 +412,7 @@ export function NowPage() {
           )}
 
           {lastSession !== null && (
-            <div className="bg-calm-wash rounded-[3px] border-l-[3px] border-calm py-3.5 px-[18px] mb-[26px]">
+            <div className="bg-calm-wash rounded-lg border-l-[3px] border-calm py-3.5 px-[18px] mb-[26px]">
               <p>
                 <strong>Phiên vừa xong{lastSession > 0 ? `: ${lastSession} phút` : ""}.</strong> Nghỉ ngắn rồi làm tiếp sẽ giữ
                 sức lâu hơn.

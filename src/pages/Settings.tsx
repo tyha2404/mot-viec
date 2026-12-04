@@ -27,6 +27,7 @@ import {
   textarea,
 } from "../ui";
 import { APP_VERSION, INSTALL_COMMAND } from "../update";
+import { isSoundEnabled, setSoundEnabled } from "../sound";
 
 // One settings block: a heading column beside its controls (stacked when narrow).
 const SECTION = "grid grid-cols-[220px_minmax(0,1fr)] gap-x-9 gap-y-2 border-t border-line py-7 max-[760px]:grid-cols-1";
@@ -54,6 +55,22 @@ function Num({
   max: number;
   onChange: (n: number) => void;
 }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => {
+    setText(String(value));
+  }, [value]);
+
+  const commit = () => {
+    const n = parseInt(text, 10);
+    if (!Number.isFinite(n)) {
+      setText(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, n));
+    setText(String(clamped));
+    if (clamped !== value) onChange(clamped);
+  };
+
   return (
     <label className={LABEL}>
       {label}
@@ -62,8 +79,14 @@ function Num({
         type="number"
         min={min}
         max={max}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        value={text}
+        onChange={(e) => {
+          const v = e.target.value;
+          setText(v);
+          const n = parseInt(v, 10);
+          if (Number.isFinite(n) && n >= min && n <= max) onChange(n);
+        }}
+        onBlur={commit}
       />
     </label>
   );
@@ -152,7 +175,7 @@ function UpdateSection() {
             : "Lệnh này cài app trên máy mới, và cập nhật lên bản mới nhất khi chạy lại."}
         </p>
         <div className="flex max-w-[440px] items-center gap-2">
-          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[3px] border-[1.5px] border-line bg-raised px-3 py-[9px] text-small select-all">{INSTALL_COMMAND}</code>
+          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-raised px-3 py-[9px] text-small select-all">{INSTALL_COMMAND}</code>
           <button className={btn()} onClick={copy}>
             {copied ? "Đã chép" : "Chép lệnh"}
           </button>
@@ -176,8 +199,18 @@ export function SettingsPage() {
   const [uninstalling, setUninstalling] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const saveTimer = useRef<number | undefined>(undefined);
   const savedTimer = useRef<number | undefined>(undefined);
+  const pendingSave = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(saveTimer.current);
+      clearTimeout(savedTimer.current);
+      pendingSave.current?.();
+    };
+  }, []);
 
   useEffect(() => {
     api.getSettings().then(
@@ -224,9 +257,17 @@ export function SettingsPage() {
     const next = { ...s, ...patch };
     setS(next);
     clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => persist(next), 500);
+    pendingSave.current = () => {
+      pendingSave.current = null;
+      persist(next);
+    };
+    saveTimer.current = window.setTimeout(() => pendingSave.current?.(), 500);
   };
-  const commitText = () => persist(s, true);
+  const commitText = () => {
+    clearTimeout(saveTimer.current);
+    pendingSave.current = null;
+    persist(s, true);
+  };
 
   const install = async (remove = false) => {
     setBusy(true);
@@ -355,6 +396,18 @@ export function SettingsPage() {
               onChange={(e) => setQuick(e.target.value)}
               onBlur={commitText}
             />
+          </label>
+          <label className={switchLabel}>
+            <input
+              className={switchInput}
+              type="checkbox"
+              checked={soundOn}
+              onChange={(e) => {
+                setSoundOn(e.target.checked);
+                setSoundEnabled(e.target.checked);
+              }}
+            />
+            Phát âm báo nhẹ khi hết giờ phiên
           </label>
         </div>
       </section>

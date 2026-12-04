@@ -23,7 +23,7 @@ export function cn(...classes: ClassValue[]) {
 }
 
 const BTN =
-  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[3px] border-[1.5px] border-line bg-ground text-ink " +
+  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-line bg-raised text-ink " +
   "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color,translate] duration-150 " +
   "enabled:active:translate-y-px enabled:hover:border-ink disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
 
@@ -54,7 +54,7 @@ export const field = FIELD;
 
 /** Multi-line text box: a small ruled pad. */
 export const textarea =
-  "block w-full min-h-[120px] m-0 px-3 py-2 rounded-[3px] border-[1.5px] border-line bg-raised text-base leading-[24px] text-ink " +
+  "block w-full min-h-[120px] m-0 px-3 py-2 rounded-lg border border-line bg-raised text-base leading-[24px] text-ink " +
   "outline-none appearance-none resize-y transition-[border-color] duration-150 placeholder:text-muted " +
   "bg-[linear-gradient(transparent_23px,var(--color-line-soft)_23px)] bg-size-[100%_24px] bg-local bg-origin-content " +
   "hover:border-muted focus:border-ink";
@@ -111,9 +111,8 @@ export const segBtn =
   "hover:text-ink aria-checked:text-ink aria-checked:shadow-[inset_0_0_0_1.5px_var(--color-ink)]";
 
 /** Page title row (Việc, Ý nghĩ, Cài đặt). */
-// The title sits on a printer's double rule.
-export const pageHead = "flex items-baseline justify-between gap-4 mb-7 pb-3 border-b-[3px] border-double border-line";
-export const pageTitle = "m-0 text-title font-semibold tracking-[-0.01em] leading-[1.1]";
+export const pageHead = "flex items-baseline justify-between gap-4 mb-7 pb-3 border-b border-line";
+export const pageTitle = "m-0 font-serif text-title font-semibold tracking-[-0.01em] leading-[1.1]";
 
 /** Text printed in the second colour, vermilion: the one thing now.
  *  Use on a `<span>` inside the text. */

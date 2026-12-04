@@ -46,7 +46,22 @@ export function ThoughtsPage() {
       const task = await api.thoughtToTask(t.id);
       toast(`Đã chuyển thành việc: ${task.title}`);
     });
-  const drop = (t: Thought) => act(() => api.deleteThought(t.id));
+  const drop = (t: Thought) =>
+    act(async () => {
+      const savedText = t.text;
+      await api.deleteThought(t.id);
+      toast("Đã bỏ ý nghĩ.", false, {
+        label: "Hoàn tác",
+        run: async () => {
+          try {
+            await api.addThought(savedText);
+            bump();
+          } catch (e) {
+            toast(errText(e));
+          }
+        },
+      });
+    });
 
   return (
     <div className="max-w-[42em]">

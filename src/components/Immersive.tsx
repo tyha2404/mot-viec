@@ -2,7 +2,7 @@
 // in front of you. Controls fade out after a few still seconds and come back
 // on any mouse move or key press.
 import { useEffect, useRef, useState } from "react";
-import { api, errText, prettyShortcut } from "../api";
+import { api, errText, isMac, prettyShortcut } from "../api";
 import { useApp } from "../App";
 import { typing, useSession } from "../session";
 import { Disc, clock } from "./Disc";
@@ -62,10 +62,15 @@ export function Immersive() {
   const { focus, setImmersed, settings } = useApp();
   const s = useSession();
   const [still, setStill] = useState(false);
+  const [confirmStop, setConfirmStop] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   const isBreak = focus.kind === "break";
   const over = focus.elapsed_secs > focus.planned_secs;
+
+  useEffect(() => {
+    if (over || isBreak) setConfirmStop(false);
+  }, [over, isBreak]);
 
   // Fade the controls after 4 s without input.
   useEffect(() => {
@@ -84,21 +89,24 @@ export function Immersive() {
   }, []);
 
   // Space pauses or resumes, Enter finishes the step.
+  const keyState = useRef({ isBreak, paused: focus.paused, step: s.step, pause: s.pause, resume: s.resume, finishStep: s.finishStep });
+  keyState.current = { isBreak, paused: focus.paused, step: s.step, pause: s.pause, resume: s.resume, finishStep: s.finishStep };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e) || isBreak) return;
+      const k = keyState.current;
+      if (typing(e) || k.isBreak) return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (focus.paused) s.resume();
-        else s.pause();
-      } else if (e.key === "Enter" && s.step) {
+        if (k.paused) k.resume();
+        else k.pause();
+      } else if (e.key === "Enter" && k.step) {
         e.preventDefault();
-        s.finishStep(s.step);
+        k.finishStep(k.step);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   const digits = over
     ? `+${clock(focus.elapsed_secs - focus.planned_secs)}`
@@ -122,7 +130,7 @@ export function Immersive() {
       role="dialog"
       aria-label="Màn tập trung"
     >
-      <div className="flex items-center justify-between pt-3.5 pr-5 pl-[92px] min-h-[46px]" data-tauri-drag-region>
+      <div className={cn("flex items-center justify-between pt-3.5 pr-5 min-h-[46px]", isMac ? "pl-[92px]" : "pl-5")} data-tauri-drag-region>
         <span className="inline-flex items-center gap-2 text-muted" data-tauri-drag-region>
           <i
             className={cn(
@@ -227,9 +235,24 @@ export function Immersive() {
               <button className={btn()} onClick={s.addTen}>
                 Thêm 10 phút
               </button>
-              <button className={btn("ghost")} onClick={() => s.stop()}>
-                Kết thúc phiên
-              </button>
+              {over ? (
+                <button className={btn("ghost")} onClick={() => s.stop()}>
+                  Kết thúc phiên
+                </button>
+              ) : confirmStop ? (
+                <span className="inline-flex items-center gap-2">
+                  <button className={btn("ghost", "danger")} onClick={() => s.stop()}>
+                    Dừng hẳn
+                  </button>
+                  <button className={btn("ghost")} onClick={() => setConfirmStop(false)}>
+                    Làm tiếp
+                  </button>
+                </span>
+              ) : (
+                <button className={btn("ghost")} onClick={() => setConfirmStop(true)}>
+                  Kết thúc phiên
+                </button>
+              )}
             </div>
           </>
         )}

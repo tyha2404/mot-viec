@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, errText, type Day, type FocusStatus, type Settings } from "./api";
+import { api, errText, isMac, type Day, type FocusStatus, type Settings } from "./api";
+import { playChime } from "./sound";
 import { on } from "./bridge";
 import { DiscMark, clock } from "./components/Disc";
 import { Immersive } from "./components/Immersive";
@@ -225,6 +226,13 @@ export function App() {
     update,
   };
 
+  const prevOver = useRef(false);
+  useEffect(() => {
+    const isOver = !!focus.kind && focus.planned_secs > 0 && focus.elapsed_secs >= focus.planned_secs;
+    if (isOver && !prevOver.current) playChime();
+    prevOver.current = isOver;
+  }, [focus.kind, focus.elapsed_secs, focus.planned_secs]);
+
   const over = focus.elapsed_secs > focus.planned_secs;
   const showImmersive = !!focus.kind && immersed;
 
@@ -233,17 +241,20 @@ export function App() {
       <div className={cn("flex flex-col h-full", paper)} inert={showImmersive}>
         {/* The page header: the window's traffic lights sit at its left end. */}
         <header
-          className="flex-none flex items-stretch gap-[clamp(14px,2.4vw,30px)] h-[56px] pl-[88px] pr-[clamp(16px,2.4vw,28px)] bg-ground border-b-[4px] border-double border-line"
+          className={cn(
+            "flex-none flex items-stretch gap-[clamp(10px,2vw,28px)] h-[56px] pr-[clamp(14px,2.4vw,28px)] bg-ground border-b border-line",
+            isMac ? "pl-[88px]" : "pl-[clamp(14px,2.4vw,28px)]",
+          )}
           data-tauri-drag-region
         >
-          {/* The name in a cartouche, as on a title page. */}
-          <div className="flex items-center self-center gap-2 h-9 px-3 rounded-[2px] border-[1.5px] border-ink shadow-[inset_0_0_0_2px_var(--color-ground),inset_0_0_0_3px_var(--color-ink)] [&_svg]:size-5" data-tauri-drag-region>
+          {/* Brand mark */}
+          <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-lg border border-line bg-raised [&_svg]:size-5" data-tauri-drag-region>
             <DiscMark />
-            <span className="text-[18px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
+            <span className="font-serif text-[19px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
               Một Việc
             </span>
           </div>
-          <nav className="flex items-stretch gap-[clamp(10px,1.8vw,22px)]" aria-label="Trang">
+          <nav className="flex items-stretch gap-[clamp(8px,1.6vw,20px)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Trang">
             {PAGES.map((p) => (
               <button
                 key={p.id}
@@ -252,7 +263,7 @@ export function App() {
                 className={cn(
                   "relative flex items-center gap-1.5 px-1 whitespace-nowrap text-ink-2 hover:text-ink focus-visible:outline-offset-[-4px]",
                   // The rule under the open tab draws out from its middle.
-                  "after:content-[''] after:absolute after:inset-x-0 after:-bottom-[4px] after:h-[3px] after:bg-ink",
+                  "after:content-[''] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ink",
                   "after:scale-x-0 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
                   "motion-reduce:after:transition-none",
                   page === p.id && "text-ink font-semibold after:scale-x-100",
@@ -307,13 +318,13 @@ export function App() {
                   <b className={headNumber}>
                     {day.sessions_today}/{day.goal}
                   </b>{" "}
-                  phiên
+                  <span className="max-[680px]:hidden">phiên</span>
                 </span>
               </span>
             )}
             {points !== null && (
               <span className={cn("whitespace-nowrap", focus.kind && page !== "now" && "max-[980px]:hidden")}>
-                <b className={headNumber}>{points}</b> điểm
+                <b className={headNumber}>{points}</b> <span className="max-[680px]:hidden">điểm</span>
               </span>
             )}
           </div>
