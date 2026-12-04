@@ -1,6 +1,5 @@
-// Draws the app icon (the time disc as an engraved dial on rag paper, its
-// time left in the printer's vermilion) and the menu bar template icon as
-// PNGs, without image libraries.
+// Draws the app icon (minimalist time disc on warm rag paper, remaining time
+// in printer's vermilion) and the menu bar template icon as PNGs, without image libraries.
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
@@ -79,44 +78,44 @@ function toRay(dx, dy, a, len) {
 }
 
 // The app's own tokens (src/styles.css, light scheme).
-const paper = hex("#F4ECD8"), face = hex("#FBF6E9"), ink = hex("#2A2119"), sun = hex("#A8321E"), drained = hex("#E8DCC3");
-const laid = hex("#E9DFC7"), chain = hex("#E2D6BA");
-const M = 0.085, CORNER = 0.19; // tile margin and corner, as macOS icons
-const R = 0.335; // disc rim
-const RI = 0.272; // wedge radius
-const W = 0.019; // ink line width
+const paperTop = hex("#F7F1E1"), paperBot = hex("#EFE4CA");
+const face = hex("#FBF6E9"), ink = hex("#2A2119"), sun = hex("#A8321E"), drained = hex("#E8DCC3");
+const M = 0.095, CORNER = 0.185; // macOS tile margin and corner radius
+const R = 0.315; // outer dial rim
+const RI = 0.238; // inner wedge radius
+const W = 0.014; // ink line width
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
 const app = render(1024, (x, y) => {
   const sd = roundedSquare(x, y, M, CORNER);
-  // A soft shadow under the tile, as the system icons have.
+  // Soft drop shadow under the tile.
   if (sd > 0) {
     const s = roundedSquare(x, y - 0.012, M, CORNER);
-    const a = 0.32 * Math.exp(-Math.max(s, 0) / 0.012);
+    const a = 0.28 * Math.exp(-Math.max(s, 0) / 0.014);
     return a > 0.004 ? [0, 0, 0, a] : null;
   }
+  // Subtle hairline edge on the paper tile.
+  if (sd > -0.0045) return [...hex("#CFC09E"), 1];
+
   const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy), t = turn(dx, dy);
-  // The page: rag paper with laid and chain lines, inside a printed double
-  // rule, and a hairline edge.
-  if (sd > -0.006) return [...hex("#CDBB97"), 1];
   if (d > R + W / 2) {
-    const near = (v, step, w) => { const f = (((v / step) % 1) + 1) % 1; return Math.min(f, 1 - f) * step < w; };
-    if (Math.abs(sd + 0.035) < 0.006 || Math.abs(sd + 0.052) < 0.0022) return [...ink, 1];
-    if (near(x - 0.5, 0.12, 0.0022)) return [...chain, 1];
-    if (near(y, 0.012, 0.0014)) return [...laid, 1];
-    return [...paper, 1];
+    const grad = Math.min(1, Math.max(0, (y - M) / (1 - 2 * M)));
+    return [...lerp(paperTop, paperBot, grad), 1];
   }
-  // The rim and the hour ticks.
+  // Outer dial rim.
   if (Math.abs(d - R) <= W / 2) return [...ink, 1];
-  if (Math.abs(d - (R - 0.026)) <= W / 5) return [...ink, 1];
-  const hour = Math.round(t * 12) / 12;
-  if (d > R - 0.05 && d < R - 0.012 && toRay(dx, dy, hour, 1) < W / 2.2) return [...ink, 1];
-  // The centre knob.
-  if (d < 0.016) return [...face, 1];
-  if (d < 0.046) return [...ink, 1];
-  // The wedge, outlined in ink like the disc in the app.
+  // Four clean cardinal ticks in the track between rim and wedge.
+  const cardinal = Math.round(t * 4) / 4;
+  if (d >= 0.264 && d <= 0.292 && toRay(dx, dy, cardinal, 1) < W * 0.38) return [...ink, 1];
+  // Centre hub.
+  if (d < 0.013) return [...face, 1];
+  if (d < 0.036) return [...ink, 1];
+  // Remaining-time wedge, crisply outlined in ink.
   const inWedge = t < LEFT;
-  if (d <= RI + W / 2) {
-    if (toRay(dx, dy, 0, RI) < W / 2 || toRay(dx, dy, LEFT, RI) < W / 2) return [...ink, 1];
-    if (inWedge && Math.abs(d - RI) <= W / 2) return [...ink, 1];
+  const strokeW = W * 0.78;
+  if (d <= RI + strokeW / 2) {
+    if (toRay(dx, dy, 0, RI) < strokeW / 2 || toRay(dx, dy, LEFT, RI) < strokeW / 2) return [...ink, 1];
+    if (inWedge && Math.abs(d - RI) <= strokeW / 2) return [...ink, 1];
     if (d <= RI) return [...(inWedge ? sun : drained), 1];
   }
   return [...face, 1];
@@ -126,9 +125,9 @@ writeFileSync("src-tauri/icons/source.png", png(1024, 1024, app));
 // Menu bar template icon: black + alpha, 44px (@2x of 22pt).
 const tray = render(44, (x, y) => {
   const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy);
-  if (d > 0.44) return null;
-  if (d > 0.36) return [0, 0, 0, 1];
-  if (d < 0.3 && turn(dx, dy) < LEFT) return [0, 0, 0, 1];
+  if (d > 0.385) return null;
+  if (d >= 0.315) return [0, 0, 0, 1];
+  if (d <= 0.245 && turn(dx, dy) < LEFT) return [0, 0, 0, 1];
   return null;
 });
 writeFileSync("src-tauri/icons/tray.png", png(44, 44, tray));

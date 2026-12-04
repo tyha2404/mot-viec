@@ -193,9 +193,10 @@ export function clock(secs: number): string {
 export function DiscMark() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.6" fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth="1.5" />
-      <path d="M10 10 L10 1.4 A8.6 8.6 0 1 1 2.1 13.2 Z" fill="var(--color-sun)" stroke="var(--color-ink)" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="10" cy="10" r="1.8" fill="var(--color-ink)" />
+      <circle cx="10" cy="10" r="8.5" fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth="1.5" />
+      <circle cx="10" cy="10" r="6.1" fill="var(--color-face-drained)" />
+      <path d="M10 10 L10 3.9 A6.1 6.1 0 1 1 4.2 11.88 Z" fill="var(--color-sun)" stroke="var(--color-ink)" strokeWidth="1.25" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="1.5" fill="var(--color-ink)" />
     </svg>
   );
 }
