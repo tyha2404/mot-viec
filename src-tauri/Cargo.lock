@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "mot-viec"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "chrono",
  "objc2",
