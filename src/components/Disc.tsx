@@ -124,7 +124,6 @@ export function Disc({ plannedSecs, elapsedSecs, kind, paused = false, size = 30
   return (
     <svg ref={ref} width={size} height={size} viewBox="0 0 200 200" {...dial}>
       <circle cx={C} cy={C} r={97} fill="var(--color-face)" stroke="var(--color-ink)" strokeWidth={1.8} />
-      <circle cx={C} cy={C} r={94.2} fill="none" stroke="var(--color-ink)" strokeWidth={0.6} />
       {numerals &&
         NUMERALS.map(([n, t]) => (
           <text

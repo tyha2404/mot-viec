@@ -114,6 +114,20 @@ struct PillHover<'a> {
 const LEAVE_TICKS: u8 = 6;
 const FOLD_TICKS: u8 = 5;
 
+/// Records a webview pointer-enter/leave event for a pill.
+pub fn set_pill_pointer(app: &AppHandle, label: &str, inside: bool) {
+    let state = app.state::<AppState>();
+    if inside {
+        state.pill_left.lock().unwrap().remove(label);
+    } else {
+        let pos = app
+            .cursor_position()
+            .ok()
+            .map(|p| (p.x.round() as i64, p.y.round() as i64));
+        state.pill_left.lock().unwrap().insert(label.to_string(), pos);
+    }
+}
+
 /// Unfolds a pill while the pointer is over it and folds it a moment after
 /// the pointer leaves. Polled here because the pill never becomes the key
 /// window, so its web view gets no hover events while you work elsewhere.
@@ -128,6 +142,7 @@ pub fn watch_pill_hover(app: AppHandle) {
             if !focusing || !state.settings.lock().unwrap().pill_fold {
                 away.clear();
                 folding.clear();
+                state.pill_left.lock().unwrap().clear();
                 continue;
             }
             let pills: Vec<_> = app
@@ -140,9 +155,8 @@ pub fn watch_pill_hover(app: AppHandle) {
             }
             // The cursor comes in the primary screen's pixels, window frames in
             // their own screen's: compare in logical points.
-            let Ok(c) = app.cursor_position() else { continue };
+            let cursor = app.cursor_position().ok();
             let primary = app.primary_monitor().ok().flatten().map_or(1.0, |m| m.scale_factor());
-            let (cx, cy) = (c.x / primary, c.y / primary);
             for (label, w) in pills {
                 let (Ok(pos), Ok(size), Ok(scale)) = (w.outer_position(), w.outer_size(), w.scale_factor()) else {
                     continue;
@@ -155,7 +169,26 @@ pub fn watch_pill_hover(app: AppHandle) {
                     x += width - PILL_FOLDED_W;
                     width = PILL_FOLDED_W;
                 }
-                let inside = cx >= x && cx < x + width && cy >= y && cy < y + size.height as f64 / scale;
+                let cursor_key = cursor.map(|c| (c.x.round() as i64, c.y.round() as i64));
+                let stale_left = {
+                    let mut left = state.pill_left.lock().unwrap();
+                    match left.get(&label) {
+                        None => false,
+                        Some(recorded) => {
+                            if cursor_key.is_some() && cursor_key != *recorded {
+                                left.remove(&label);
+                                false
+                            } else {
+                                true
+                            }
+                        }
+                    }
+                };
+                let inside = !stale_left
+                    && cursor.is_some_and(|c| {
+                        let (cx, cy) = (c.x / primary, c.y / primary);
+                        cx >= x && cx < x + width && cy >= y && cy < y + size.height as f64 / scale
+                    });
                 let open = state.pill_open.lock().unwrap().get(&label).copied();
                 let say = |open: bool| {
                     let _ = app.emit("pill-hover", PillHover { label: &label, open });
@@ -222,6 +255,7 @@ pub fn show_pills(app: &AppHandle, place: bool) {
     let old = app.state::<AppState>().pill_screens.lock().unwrap().clone();
     // The hover watcher unfolds the one under the pointer again.
     app.state::<AppState>().pill_open.lock().unwrap().clear();
+    app.state::<AppState>().pill_left.lock().unwrap().clear();
     let _ = app.emit("pill-hover", PillHover { label: "", open: false });
     let mut map = HashMap::new();
     for (i, m) in screens.iter().enumerate() {

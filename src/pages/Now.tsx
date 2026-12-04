@@ -272,7 +272,7 @@ export function NowPage() {
     return (
       <>
         <TopBar />
-        <section className="flex flex-wrap items-center gap-[22px] py-5 px-6 rounded-xl border border-line bg-raised shadow-card max-w-[46em]">
+        <section className="flex flex-wrap items-center gap-[22px] py-5 px-6 rounded-2xl border border-line bg-raised shadow-card max-w-[46em]">
           <Disc kind={focus.kind} plannedSecs={focus.planned_secs} elapsedSecs={focus.elapsed_secs} paused={focus.paused} size={92} />
           <div className="flex-1 min-w-[12em]">
             <p className="text-muted mb-0.5">{focus.kind === "break" ? "Đang nghỉ" : "Đang tập trung"}</p>
@@ -391,7 +391,7 @@ export function NowPage() {
               </div>
             </div>
           ) : (
-            <div className={cn(nextStep, "px-5 rounded-lg border border-dashed bg-raised")}>
+            <div className={cn(nextStep, "px-5 rounded-xl border border-dashed bg-raised")}>
               <div>
                 <p className={stepTitle}>Thấy khó bắt đầu?</p>
                 <p className="text-small text-muted">Chia thành vài bước nhỏ, bước đầu chỉ mất vài phút. Hoặc cứ bắt đầu luôn.</p>

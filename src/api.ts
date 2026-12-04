@@ -129,6 +129,7 @@ export const api = {
   pillMode: () => call<void>("pill_mode"),
   /** Hides the floating pill until the next session. */
   hidePills: () => call<void>("hide_pills"),
+  pillPointer: (inside: boolean) => call<void>("pill_pointer", { inside }),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   /** Downloads, installs and restarts the app; emits `update-progress`. */
   installUpdate: () => call<void>("install_update"),

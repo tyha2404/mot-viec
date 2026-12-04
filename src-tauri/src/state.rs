@@ -16,6 +16,9 @@ pub struct AppState {
     /// Pills unfolded by the pointer, to how far each was pushed left to fit
     /// on its screen.
     pub pill_open: Mutex<HashMap<String, i32>>,
+    /// Pills whose webview reported pointer-leave, plus the cursor coordinates
+    /// at that moment (to ignore stale XWayland coordinates over Wayland apps).
+    pub pill_left: Mutex<HashMap<String, Option<(i64, i64)>>>,
 }
 
 pub const KV_SETTINGS: &str = "settings";
@@ -38,6 +41,7 @@ impl AppState {
             sites_blocked: Mutex::new(false),
             pill_screens: Mutex::new(HashMap::new()),
             pill_open: Mutex::new(HashMap::new()),
+            pill_left: Mutex::new(HashMap::new()),
         }
     }
 

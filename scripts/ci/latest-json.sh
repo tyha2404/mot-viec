@@ -9,16 +9,17 @@ TAG="$1" REPO="$2" DIR="$3"
 VERSION="${TAG#v}"
 MAC="$DIR/Mot-Viec_${VERSION}_macos-universal.tar.gz"
 DEB="$DIR/mot-viec_${VERSION}_amd64.deb"
+APPIMAGE="$DIR/Mot-Viec_${VERSION}_amd64.AppImage"
 
-if [ ! -s "$MAC.sig" ] && [ ! -s "$DEB.sig" ]; then
+if [ ! -s "$MAC.sig" ] && [ ! -s "$DEB.sig" ] && [ ! -s "$APPIMAGE.sig" ]; then
   echo "Không có file .sig, bỏ qua latest.json."
   exit 0
 fi
 
-python3 - "$TAG" "$REPO" "$MAC" "$DEB" > "$DIR/latest.json" <<'PY'
+python3 - "$TAG" "$REPO" "$MAC" "$DEB" "$APPIMAGE" > "$DIR/latest.json" <<'PY'
 import datetime, json, os, sys
 
-tag, repo, mac, deb = sys.argv[1:]
+tag, repo, mac, deb, appimage = sys.argv[1:]
 base = f"https://github.com/{repo}/releases/download/{tag}/"
 platforms = {}
 
@@ -33,6 +34,7 @@ def add(path, *targets):
 # The updater looks for "{os}-{arch}-{bundle}" first, then "{os}-{arch}".
 add(mac, "darwin-aarch64-app", "darwin-x86_64-app", "darwin-aarch64", "darwin-x86_64")
 add(deb, "linux-x86_64-deb", "linux-x86_64")
+add(appimage, "linux-x86_64-appimage")
 json.dump(
     {
         "version": tag.lstrip("v"),

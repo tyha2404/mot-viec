@@ -343,6 +343,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "open_main":
     case "pill_mode":
     case "hide_pills":
+    case "pill_pointer":
       return;
     case "claude_version":
       return "2.1.332 (Claude Code)";

@@ -651,7 +651,7 @@ export function TasksPage() {
             {todayAll.length === 0 && <p className={cn(muted, "mx-3 mt-0.5 mb-2.5 leading-[1.5]")}>Việc bạn thêm ở trên sẽ vào đây.</p>}
             {todayAll.length > 0 && <ul className={taskList}>{[...todayOpen, ...todayDone].map(item)}</ul>}
             {!!day?.leftovers && (
-              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-3 py-2.5 px-3 rounded-lg border border-dashed border-line bg-raised text-small">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mt-3 py-2.5 px-3 rounded-xl border border-dashed border-line bg-raised text-small">
                 Còn {day.leftovers} việc của hôm trước chưa xong.
                 <button className={linkSmall} onClick={pullLeftovers}>
                   Đưa vào hôm nay

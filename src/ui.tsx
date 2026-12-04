@@ -23,7 +23,7 @@ export function cn(...classes: ClassValue[]) {
 }
 
 const BTN =
-  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-line bg-raised text-ink " +
+  "inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] border border-line bg-raised text-ink " +
   "text-base leading-none font-semibold whitespace-nowrap transition-[background-color,border-color,translate] duration-150 " +
   "enabled:active:translate-y-px enabled:hover:border-ink disabled:opacity-45 disabled:cursor-default [&_svg]:size-4 [&_svg]:flex-none";
 
@@ -54,7 +54,7 @@ export const field = FIELD;
 
 /** Multi-line text box: a small ruled pad. */
 export const textarea =
-  "block w-full min-h-[120px] m-0 px-3 py-2 rounded-lg border border-line bg-raised text-base leading-[24px] text-ink " +
+  "block w-full min-h-[120px] m-0 px-3 py-2 rounded-xl border border-line bg-raised text-base leading-[24px] text-ink " +
   "outline-none appearance-none resize-y transition-[border-color] duration-150 placeholder:text-muted " +
   "bg-[linear-gradient(transparent_23px,var(--color-line-soft)_23px)] bg-size-[100%_24px] bg-local bg-origin-content " +
   "hover:border-muted focus:border-ink";
@@ -68,7 +68,7 @@ export const select = cn(
 
 /** Small square button holding one 16px icon. */
 export const iconBtn =
-  "inline-grid place-items-center size-7 rounded-md text-muted hover:bg-ink/7 hover:text-ink focus-visible:outline-offset-0 [&_svg]:size-4";
+  "inline-grid place-items-center size-7 rounded-[7px] text-muted hover:bg-ink/7 hover:text-ink focus-visible:outline-offset-0 [&_svg]:size-4";
 
 /** `<label className={switchLabel}><input type="checkbox" className={switchInput} /> text</label>` */
 export const switchLabel =
@@ -82,7 +82,7 @@ export const switchInput =
 
 /** Square tick box, ticked in Prussian blue, the tick running a little past the box. */
 export const check =
-  "relative grid place-items-center flex-none size-[18px] m-0 rounded-[4px] border-[1.5px] border-ink/65 bg-raised appearance-none cursor-pointer " +
+  "relative grid place-items-center flex-none size-[18px] m-0 rounded-[5px] border-[1.5px] border-ink/65 bg-raised appearance-none cursor-pointer " +
   "transition-[border-color] duration-150 hover:border-tick checked:border-ink/65 " +
   "checked:after:content-[''] checked:after:absolute checked:after:left-[4px] checked:after:-top-[5px] " +
   "checked:after:w-[7px] checked:after:h-[15px] checked:after:border-solid checked:after:border-tick " +

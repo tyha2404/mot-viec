@@ -248,7 +248,7 @@ export function App() {
           data-tauri-drag-region
         >
           {/* Brand mark */}
-          <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-lg border border-line bg-raised [&_svg]:size-5" data-tauri-drag-region>
+          <div className="flex items-center self-center gap-2 h-9 px-2.5 rounded-[10px] border border-line bg-raised [&_svg]:size-5" data-tauri-drag-region>
             <DiscMark />
             <span className="font-serif text-[19px] font-semibold leading-none max-[1000px]:hidden" data-tauri-drag-region>
               Một Việc
@@ -354,7 +354,7 @@ export function App() {
           <div
             key={t.id}
             className={cn(
-              "bg-ink text-ground rounded-lg py-2.5 px-4 max-w-[32em] shadow-card animate-toast-in motion-reduce:[animation-duration:0.01s]",
+              "bg-ink text-ground rounded-xl py-2.5 px-4 max-w-[32em] shadow-card animate-toast-in motion-reduce:[animation-duration:0.01s]",
               t.win && "bg-calm font-semibold",
             )}
           >

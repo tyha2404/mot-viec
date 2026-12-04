@@ -16,11 +16,11 @@ const actionBtn =
   "size-[26px] rounded-full grid place-items-center text-ink-2 bg-ground border-[1.5px] border-line hover:border-ink hover:text-ink " +
   "transition-[border-color,color,transform] duration-150 ease-[ease] active:scale-90 focus-visible:outline-offset-0 [&_svg]:size-3";
 
-// The printed double rule, drawn over the content so a folded slip's clipped
-// edge still shows it.
+// The border, drawn over the content so a folded slip's clipped edge still
+// shows it.
 const RULE =
-  "after:content-[''] after:absolute after:inset-0 after:rounded-[4px] after:pointer-events-none " +
-  "after:shadow-[inset_0_0_0_1.5px_var(--color-ink),inset_0_0_0_3.5px_var(--color-raised),inset_0_0_0_4.5px_var(--color-ink)]";
+  "after:content-[''] after:absolute after:inset-0 after:rounded-full after:pointer-events-none " +
+  "after:shadow-[inset_0_0_0_1.5px_var(--color-ink)]";
 
 type Hover = { label: string; open: boolean };
 
@@ -64,7 +64,14 @@ export function Pill() {
         if (h.label === "" || h.label === label.current) setOpen(h.open);
       }),
     ];
-    return () => offs.forEach((f) => f());
+    const onBlur = () => {
+      if (inTauri) api.pillPointer(false).catch(() => {});
+    };
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      offs.forEach((f) => f());
+    };
   }, []);
 
   const show = (text: string) => {
@@ -113,7 +120,7 @@ export function Pill() {
     <div
       key={shown}
       className={cn(
-        "relative m-1 ml-auto h-14 overflow-hidden rounded-[4px] bg-raised text-ink cursor-grab",
+        "relative m-1 ml-auto h-14 overflow-hidden rounded-full bg-raised text-ink cursor-grab",
         "transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
         "animate-pill-in motion-reduce:animate-none",
         folded ? "w-[132px]" : "w-[372px]",
@@ -124,8 +131,8 @@ export function Pill() {
       data-tauri-drag-region
       title="Kéo để di chuyển"
       // The mock has no Rust to watch the pointer.
-      onMouseEnter={inTauri ? undefined : () => setOpen(true)}
-      onMouseLeave={inTauri ? undefined : () => setOpen(false)}
+      onMouseEnter={inTauri ? () => api.pillPointer(true).catch(() => {}) : () => setOpen(true)}
+      onMouseLeave={inTauri ? () => api.pillPointer(false).catch(() => {}) : () => setOpen(false)}
     >
       {/* Laid out at full width from the right edge, so folding clips the left
           part instead of reflowing. */}

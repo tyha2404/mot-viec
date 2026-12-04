@@ -157,6 +157,12 @@ pub fn hide_pills(app: AppHandle) {
     windows::hide_pills(&app);
 }
 
+/// Reports whether the pointer is inside a pill's webview.
+#[tauri::command]
+pub fn pill_pointer(app: AppHandle, window: tauri::WebviewWindow, inside: bool) {
+    windows::set_pill_pointer(&app, window.label(), inside);
+}
+
 #[tauri::command]
 pub fn delete_task(state: State<AppState>, id: i64) -> R<()> {
     let db = state.db.lock().unwrap();

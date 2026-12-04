@@ -89,7 +89,9 @@ installed_app() {
 
 installed_version() {
   if [ "$OS" = Linux ]; then
-    dpkg-query -W -f='${Version}' "$PACKAGE" 2>/dev/null
+    if command -v dpkg-query >/dev/null 2>&1; then
+      dpkg-query -W -f='${Version}' "$PACKAGE" 2>/dev/null
+    fi
     return
   fi
   local app
@@ -108,11 +110,15 @@ quit_app() {
 uninstall() {
   local app
   if [ "$OS" = Linux ]; then
-    if dpkg -s "$PACKAGE" >/dev/null 2>&1; then
+    if command -v dpkg >/dev/null 2>&1 && dpkg -s "$PACKAGE" >/dev/null 2>&1; then
       quit_app
       sudo apt-get remove -y "$PACKAGE" && info "Đã gỡ gói $PACKAGE"
+    elif [ -e "$HOME/.local/bin/$PACKAGE" ]; then
+      quit_app
+      rm -f "$HOME/.local/bin/$PACKAGE"
+      info "Đã gỡ $HOME/.local/bin/$PACKAGE"
     else
-      note "Gói $PACKAGE chưa được cài."
+      note "Chưa thấy $APP_NAME được cài."
     fi
   elif app="$(installed_app)"; then
     quit_app
@@ -172,9 +178,11 @@ latest_version() {
 prebuilt_asset() {
   if [ "$OS" = Darwin ]; then
     printf 'Mot-Viec_%s_macos-universal.tar.gz' "$1"
-  else
-    command -v dpkg >/dev/null 2>&1 || return 1
+  elif command -v dpkg >/dev/null 2>&1; then
     printf '%s_%s_%s.deb' "$PACKAGE" "$1" "$(dpkg --print-architecture)"
+  else
+    [ "$(uname -m)" = x86_64 ] || return 1
+    printf 'Mot-Viec_%s_amd64.AppImage' "$1"
   fi
 }
 
@@ -186,7 +194,17 @@ install_prebuilt() {
   info "Tải $asset"
   gh_curl -o "$TMP/$asset" "https://github.com/$REPO/releases/download/v$version/$asset" 2>/dev/null || return 1
   if [ "$OS" = Linux ]; then
-    install_deb "$TMP/$asset"
+    case "$asset" in
+      *.deb) install_deb "$TMP/$asset" ;;
+      *.AppImage)
+        mkdir -p "$HOME/.local/bin"
+        quit_app
+        mv "$TMP/$asset" "$HOME/.local/bin/$PACKAGE"
+        chmod +x "$HOME/.local/bin/$PACKAGE"
+        info "Đã cài $HOME/.local/bin/$PACKAGE"
+        note "Chạy bằng: $HOME/.local/bin/$PACKAGE (thêm ~/.local/bin vào PATH nếu chưa có)"
+        ;;
+    esac
     return
   fi
   tar -xzf "$TMP/$asset" -C "$TMP"

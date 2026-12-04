@@ -34,16 +34,20 @@ jobs:
           workspaces: src-tauri
       - run: npm ci --no-audit --no-fund
       - run: cd src-tauri && cargo test
-      - run: npx tauri build --bundles deb
-      - name: Đặt tên file như install.sh cần
+      - run: npx tauri build --bundles deb,appimage
+      - name: Đặt tên file phát hành
         run: |
           mkdir -p target/publish
           cp src-tauri/target/release/bundle/deb/*.deb "target/publish/mot-viec_${GITHUB_REF_NAME#v}_amd64.deb"
+          APPIMAGE_SRC="$(ls -t src-tauri/target/release/bundle/appimage/*.AppImage 2>/dev/null | head -1 || true)"
+          if [ -n "$APPIMAGE_SRC" ]; then
+            cp "$APPIMAGE_SRC" "target/publish/Mot-Viec_${GITHUB_REF_NAME#v}_amd64.AppImage"
+          fi
       - name: Ký cho cập nhật trong app
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: scripts/ci/sign-update.sh target/publish/*.deb
+        run: scripts/ci/sign-update.sh target/publish/*.deb target/publish/*.AppImage
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -96,7 +100,13 @@ jobs:
           NOTES="$WHATS_NEW" scripts/ci/latest-json.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" assets
           if [ -n "$WHATS_NEW" ]; then printf '## Có gì mới\n\n%s\n\n' "$WHATS_NEW" > notes.md; else : > notes.md; fi
           cat >> notes.md <<NOTES
-          Cài hoặc cập nhật trên macOS và Ubuntu/Debian:
+          ## Tải về & Cài đặt
+
+          - **macOS (Apple Silicon & Intel):** tải \`Mot-Viec_${GITHUB_REF_NAME#v}_universal.dmg\`, mở ra và kéo vào **Applications**.
+          - **Ubuntu / Debian:** tải \`mot-viec_${GITHUB_REF_NAME#v}_amd64.deb\` rồi chạy \`sudo apt install ./mot-viec_${GITHUB_REF_NAME#v}_amd64.deb\`.
+          - **Linux khác:** tải \`Mot-Viec_${GITHUB_REF_NAME#v}_amd64.AppImage\`, chạy \`chmod +x Mot-Viec_${GITHUB_REF_NAME#v}_amd64.AppImage\`.
+
+          Hoặc cài nhanh bằng một lệnh (macOS & Ubuntu/Debian):
 
           \`\`\`bash
           curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/HEAD/scripts/install.sh | bash
